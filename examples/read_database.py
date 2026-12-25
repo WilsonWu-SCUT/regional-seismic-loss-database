@@ -11,6 +11,6 @@ print('Office:',len(db.models(occupancy='office')))
 first = db.models()[0]['model_id']
 try:
     for row in db.responses(first, quantity='idr', direction='X'):
-        print(row['storey'], row['value_raw'], row['value_published'])
+        print(row['storey'], row['value'])
 except DataUnavailableError as exc:
     print('Response release status:',exc)

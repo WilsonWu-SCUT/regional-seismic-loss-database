@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.2.0",
+  "schema_version": "0.3.0",
   "tables": {
     "models": {
       "file": "models.csv",
@@ -71,7 +71,7 @@
         "spectrum_id": "str",
         "level": "str",
         "damping_ratio": "float",
-        "spectrum_status": "str"
+        "spectrum_scale_factor": "float"
       },
       "key": [
         "model_id",
@@ -102,12 +102,9 @@
         "quantity": "str",
         "acceleration_kind": "str?",
         "unit": "str",
-        "value_raw": "float?",
-        "spectrum_factor": "float?",
-        "shear_weight_factor_recorded": "float?",
-        "shear_weight_factor_applied": "float?",
-        "value_published": "float?",
-        "adjustment_status": "str"
+        "value": "float?",
+        "story_shear_before_adjustment_kn": "float?",
+        "shear_weight_factor": "float?"
       },
       "key": [
         "model_id",

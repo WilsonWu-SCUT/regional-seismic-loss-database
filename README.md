@@ -2,7 +2,7 @@
 
 [中文说明](docs/README.zh-CN.md)
 
-A dataset of **603 tall-building engineering models**: 347 residential buildings
+A curated reference dataset of **603 tall-building engineering models**: 347 residential buildings
 and 256 office buildings, including apartments. Anonymous building identifiers
 connect building properties, storeys, modal properties, input spectra, seismic
 responses and material quantities.
@@ -28,7 +28,7 @@ figure, together with a [plotting example](examples/plot_drift_profiles.py).
 
 ## Available data
 
-Version 0.2.0 includes the **complete anonymous catalog**, six building
+Version 0.3.0 includes the **complete anonymous catalog**, six building
 illustrations, 514 example storey-direction drift values, CSV templates and a
 Python reader. The complete response, input-spectrum, modal and material tables
 are not yet released. The illustration subset is separate from those full tables.
@@ -81,14 +81,15 @@ of all full-data tables.
 | images | Anonymous static building illustrations |
 
 Response records identify their physical quantity, units, analysis case and
-source. Spectrum amplitude and shear-weight adjustments are explicit. The reader
-returns stored values without additional scaling.
+source. `value` is the database response for the stated case. Input-spectrum
+parameters and storey-shear design coefficients are defined separately. The
+reader returns the recorded value without additional scaling.
 
 ## Documentation
 
 - [Scope and field definitions](docs/zh/data-specification.md)
 - [Seismic design conditions](docs/zh/design-intensity.md)
-- [Response and input-spectrum definitions](docs/zh/processing.md)
+- [Response and input-spectrum definitions](docs/zh/response-definitions.md)
 - [Data contribution guide](docs/zh/publishing.md)
 - [Reader example](examples/read_database.py)
 

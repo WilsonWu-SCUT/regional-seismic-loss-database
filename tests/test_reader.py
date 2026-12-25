@@ -35,10 +35,9 @@ class ReaderTests(unittest.TestCase):
 
     def response(self, **updates):
         row = dict(model_id='TB0001',storey=1,case_id='CASE1',direction='X',quantity='idr',
-                   acceleration_kind=None,unit='ratio',value_raw=.001,spectrum_factor=2,
-                   response_source='refined_finite_element',shear_weight_factor_recorded=1.4,
-                   shear_weight_factor_applied=1,
-                   value_published=.002,adjustment_status='verified')
+                   acceleration_kind=None,unit='ratio',value=.002,
+                   response_source='refined_finite_element',story_shear_before_adjustment_kn=None,
+                   shear_weight_factor=None)
         return {**row,**updates}
 
     def spectra(self):
@@ -58,12 +57,14 @@ class ReaderTests(unittest.TestCase):
             for i,role in enumerate(SCHEMA['mode_roles'])])
         self.spectra()
         self.write('analysis_cases',[dict(model_id='TB0001',case_id='CASE1',spectrum_id='S1',
-                                          level='medium_earthquake',damping_ratio=.05,spectrum_status='verified')])
+                                          level='medium_earthquake',damping_ratio=.05,spectrum_scale_factor=2)])
         responses = []
         for direction in ('X','Y'):
             for quantity,unit in SCHEMA['response_units'].items():
                 responses.append(self.response(direction=direction,quantity=quantity,unit=unit,
-                    acceleration_kind='equivalent_inertia' if quantity == 'acceleration' else None))
+                    acceleration_kind='equivalent_inertia' if quantity == 'acceleration' else None,
+                    story_shear_before_adjustment_kn=.001 if quantity == 'story_shear' else None,
+                    shear_weight_factor=2 if quantity == 'story_shear' else None))
         self.write('responses',responses)
         self.write('materials_floor',[dict(model_id='TB0001',storey=1,concrete_m3=30,
                                           reinforcement_kg=3000,structural_steel_kg=100,quantity_source='design_aggregate')])
@@ -124,17 +125,22 @@ class ReaderTests(unittest.TestCase):
 
     def test_stored_response_is_not_rescaled_on_read(self):
         self.write('responses',[self.response()])
-        row = self.db().responses('TB0001')[0]
-        self.assertAlmostEqual(row['value_published'],.002)
-        self.assertAlmostEqual(Database.reconstruct_response(row),.002)
+        self.assertAlmostEqual(self.db().responses('TB0001')[0]['value'],.002)
 
-    def test_recorded_shear_weight_is_not_automatically_applied(self):
-        row = self.response(shear_weight_factor_recorded=8)
-        self.assertAlmostEqual(Database.reconstruct_response(row),.002)
+    def test_shear_design_factor_is_not_applied_again_on_read(self):
+        self.write('responses',[self.response(quantity='story_shear',unit='kN',
+            story_shear_before_adjustment_kn=.001,shear_weight_factor=2)])
+        self.assertAlmostEqual(self.db().responses('TB0001')[0]['value'],.002)
+        self.assertTrue(self.db().validate()['ok'])
 
-    def test_wrong_adjustment_chain_is_rejected(self):
-        self.write('responses',[self.response(value_published=.003)])
-        self.assertIn('responses: published value does not match declared factors',self.db().validate()['errors'])
+    def test_inconsistent_shear_design_factor_is_rejected(self):
+        self.write('responses',[self.response(quantity='story_shear',unit='kN',
+            story_shear_before_adjustment_kn=.001,shear_weight_factor=3)])
+        self.assertIn('responses: storey shear and design factor are inconsistent',self.db().validate()['errors'])
+
+    def test_shear_fields_on_drift_are_rejected(self):
+        self.write('responses',[self.response(shear_weight_factor=2)])
+        self.assertIn('responses: shear fields require story_shear',self.db().validate()['errors'])
 
     def test_acceleration_definition_is_required(self):
         self.write('responses',[self.response(quantity='acceleration',unit='m/s2')])
@@ -145,12 +151,12 @@ class ReaderTests(unittest.TestCase):
         with self.assertRaisesRegex(DataError,'response_source must be refined_finite_element'):
             self.db().responses('TB0001')
 
-    def test_legacy_comparison_columns_are_not_accepted(self):
+    def test_unrecognized_response_columns_are_not_accepted(self):
         self.write('responses',[self.response()])
         path = self.directory/'responses.csv'
         with path.open(encoding='utf-8-sig') as handle:
             rows = list(csv.reader(handle))
-        rows[0].append('external_calibration_factor')
+        rows[0].append('unrecognized_field')
         rows[1].append('1.05')
         with path.open('w',newline='') as f:
             csv.writer(f).writerows(rows)
@@ -185,12 +191,19 @@ class ReaderTests(unittest.TestCase):
         self.write('building_properties',rows)
         self.assertFalse(self.db().validate(release=True)['ok'])
 
-    def test_unconfirmed_medium_level_blocks_release(self):
+    def test_unknown_demand_level_is_rejected(self):
         self.full_fixture()
         rows = self.db().read('analysis_cases')
-        rows[0]['spectrum_status'] = 'pending'
+        rows[0]['level'] = 'unknown_level'
         self.write('analysis_cases',rows)
-        self.assertIn('analysis_cases: input-spectrum level is unverified',self.db().validate(release=True)['errors'])
+        self.assertIn('analysis_cases: unknown demand-level label',self.db().validate()['errors'])
+
+    def test_nonpositive_spectrum_scale_is_rejected(self):
+        self.full_fixture()
+        rows = self.db().read('analysis_cases')
+        rows[0]['spectrum_scale_factor'] = 0
+        self.write('analysis_cases',rows)
+        self.assertIn('analysis_cases: spectrum scale factor must be positive',self.db().validate()['errors'])
 
     def test_material_floor_totals_are_reconciled(self):
         self.full_fixture()
@@ -214,10 +227,10 @@ class ReaderTests(unittest.TestCase):
         self.write('modes',rows)
         self.assertIn('modes: mass participation must be a fraction',self.db().validate()['errors'])
 
-    def test_source_missing_is_explicit_and_not_a_numerical_zero(self):
-        self.write('responses',[self.response(value_raw=None,value_published=None,adjustment_status='missing_source')])
+    def test_missing_value_is_distinct_from_a_numerical_zero(self):
+        self.write('responses',[self.response(value=None)])
         row = self.db().read('responses')[0]
-        self.assertIsNone(row['value_raw'])
+        self.assertIsNone(row['value'])
         self.assertTrue(self.db().validate()['ok'])
 
     def test_image_path_cannot_escape_data_directory(self):

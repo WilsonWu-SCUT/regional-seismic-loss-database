@@ -1,1 +1,1 @@
-model_id,storey,case_id,response_source,direction,quantity,acceleration_kind,unit,value_raw,spectrum_factor,shear_weight_factor_recorded,shear_weight_factor_applied,value_published,adjustment_status
+model_id,storey,case_id,response_source,direction,quantity,acceleration_kind,unit,value,story_shear_before_adjustment_kn,shear_weight_factor

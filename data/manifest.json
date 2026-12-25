@@ -1,6 +1,6 @@
 {
-  "schema_version": "0.2.0",
-  "version": "0.2.0",
+  "schema_version": "0.3.0",
+  "version": "0.3.0",
   "date": "2026-12-25",
   "status": "catalog_with_illustrations",
   "expected_model_count": 603,
@@ -38,5 +38,6 @@
     "drift_data": "../examples/data/drift_profiles.csv",
     "case_metadata": "../examples/data/analysis_cases.csv",
     "full_response_table": false
-  }
+  },
+  "value_convention": "database_reference_values"
 }

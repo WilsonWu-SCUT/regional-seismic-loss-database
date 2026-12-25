@@ -50,7 +50,7 @@ def main():
     fig.text(.06, .969, 'Interstorey drift profiles', fontsize=22, weight='bold')
     fig.text(.06, .933, 'Refined finite-element responses  /  Model-specific response-spectrum cases',
              fontsize=11, color='#536b65')
-    fig.text(.06, .025, 'Six catalog buildings • Source drift values • Each panel has its own axis scale',
+    fig.text(.06, .025, 'Six catalog buildings • Database drift values • Each panel has its own axis scale',
              fontsize=10, color='#536b65')
     fig.subplots_adjust(left=.075, right=.965, bottom=.105, top=.84, wspace=.42, hspace=.63)
     out = ROOT/'assets/drift-profiles.png'

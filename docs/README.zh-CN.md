@@ -3,7 +3,7 @@
 [English](../README.md)
 
 数据库包含 **603 栋高层建筑工程模型**，其中住宅 347 栋、办公楼 256 栋。
-各表通过稳定的匿名 `model_id` 关联，覆盖建筑基本信息、楼层、模态、输入反应谱、
+数据库提供统一的参考参数与响应值。各表通过稳定的匿名 `model_id` 关联，覆盖建筑基本信息、楼层、模态、输入反应谱、
 精细模型地震响应和材料用量。
 
 ## 建筑模型
@@ -15,7 +15,7 @@
 
 ## 层间位移角响应
 
-![同六栋精细模型的原始 X/Y 层间位移角沿高分布](../assets/drift-profiles.png)
+![同六栋精细模型的X/Y 层间位移角沿高分布](../assets/drift-profiles.png)
 
 曲线来自精细有限元模型的反应谱分析，保留原模型 X/Y 方向。
 各模型对应自身分析工况，横轴以 10⁻³ 表示无量纲位移角。
@@ -46,7 +46,7 @@ python examples/read_drift_profiles.py
 
 - [数据范围与字段规范](zh/data-specification.md)
 - [抗震设防条件](zh/design-intensity.md)
-- [响应与输入反应谱](zh/processing.md)
+- [响应与输入反应谱](zh/response-definitions.md)
 - [数据贡献指南](zh/publishing.md)
 - [完整表读取示例](../examples/read_database.py)
 

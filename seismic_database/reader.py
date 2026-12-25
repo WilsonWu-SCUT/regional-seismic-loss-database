@@ -140,17 +140,6 @@ class Database:
                 and (direction is None or r['direction'] == direction)
                 and (case_id is None or r['case_id'] == case_id)]
 
-    @staticmethod
-    def reconstruct_response(row):
-        """Check a declared adjustment chain; never modify the stored record."""
-        names = ('value_raw', 'spectrum_factor', 'shear_weight_factor_applied')
-        if any(row.get(k) is None for k in names):
-            raise DataError('Response adjustment chain is incomplete')
-        values = [row[k] for k in names]
-        if any(not math.isfinite(v) for v in values) or any(v <= 0 for v in values[1:]):
-            raise DataError('Invalid response adjustment factor')
-        return math.prod(values)
-
     def spectral_acceleration(self, spectrum_id, period_s):
         """Linearly interpolate supplied ordinates in m/s²; do not extrapolate."""
         if not math.isfinite(period_s) or period_s < 0:
@@ -259,7 +248,7 @@ class Database:
             prop = properties.get(r['model_id'])
             if prop and r['period_spectrum_s'] is not None and not math.isclose(
                     r['period_spectrum_s'], r['period_s']*prop['period_reduction_factor'], rel_tol=1e-6, abs_tol=1e-9):
-                errors.append('modes: spectrum period differs from adopted period reduction')
+                errors.append('modes: spectrum period differs from the period reduction factor')
         if release:
             for mid in models:
                 if modal_roles[mid] != roles:
@@ -279,11 +268,10 @@ class Database:
                 errors.append('analysis_cases: spectrum damping differs from case damping')
             if not 0 < c['damping_ratio'] < 1:
                 errors.append('analysis_cases: invalid damping')
-            if c['level'] not in ('frequent_earthquake','design_basis','medium_earthquake',
-                                   'maximum_considered','source_unverified','pending','unverified'):
+            if c['level'] not in ('frequent_earthquake','design_basis','medium_earthquake','maximum_considered'):
                 errors.append('analysis_cases: unknown demand-level label')
-            if release and (c['spectrum_status'] != 'verified' or c['level'] in ('pending','unverified','source_unverified')):
-                errors.append('analysis_cases: input-spectrum level is unverified')
+            if c['spectrum_scale_factor'] <= 0:
+                errors.append('analysis_cases: spectrum scale factor must be positive')
 
         response_keys = set()
         for r in tables.get('responses', []):
@@ -296,22 +284,23 @@ class Database:
                 errors.append('responses: acceleration definition on another response quantity')
             if 'analysis_cases' in tables and (r['model_id'],r['case_id']) not in cases:
                 errors.append('responses: unknown analysis case')
-            if r['adjustment_status'] == 'missing_source':
-                if r['value_raw'] is not None or r['value_published'] is not None:
-                    errors.append('responses: missing source must have empty values')
-                continue
-            if r['adjustment_status'] not in ('verified','pending'):
-                errors.append('responses: unknown adjustment status')
-            if any(r[k] is not None and r[k] < 0 for k in ('value_raw','value_published')):
+            if r['value'] is not None and r['value'] < 0:
                 errors.append('responses: peak magnitude cannot be negative')
-            try:
-                calculated = self.reconstruct_response(r)
-                if r['value_published'] is None or not math.isclose(calculated, r['value_published'], rel_tol=1e-6, abs_tol=1e-10):
-                    errors.append('responses: published value does not match declared factors')
-            except DataError as exc:
-                errors.append(str(exc))
-            if release and r['adjustment_status'] != 'verified':
-                errors.append('responses: adjustment status is unverified')
+            before = r['story_shear_before_adjustment_kn']
+            factor = r['shear_weight_factor']
+            if r['quantity'] != 'story_shear':
+                if before is not None or factor is not None:
+                    errors.append('responses: shear fields require story_shear')
+            else:
+                if before is not None and before < 0:
+                    errors.append('responses: storey shear cannot be negative')
+                if factor is not None and factor <= 0:
+                    errors.append('responses: shear-weight factor must be positive')
+                if all(v is not None for v in (before,factor,r['value'])) and not math.isclose(
+                        before*factor,r['value'],rel_tol=1e-6,abs_tol=1e-10):
+                    errors.append('responses: storey shear and design factor are inconsistent')
+                if release and r['value'] is not None and (before is None or factor is None):
+                    errors.append('responses: storey shear requires its design factor and pre-adjustment value')
 
         floor_materials = defaultdict(lambda:[0.,0.,0.])
         material_fields = ('concrete_m3','reinforcement_kg','structural_steel_kg')
