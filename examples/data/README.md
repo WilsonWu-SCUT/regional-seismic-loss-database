@@ -1,18 +1,20 @@
 # Building and drift illustrations
 
-These six buildings are part of the 602-building catalog in `data/models.csv`.
-The CSV files contain 514 X/Y storey-direction drift records from their
+These eight buildings are part of the 602-building catalog in `data/models.csv`.
+The CSV files contain 604 X/Y storey-direction drift records from their
 refined finite-element response-spectrum analyses. They form an illustration
 subset, separate from the complete response tables.
 
 | Model | Occupancy | Analysis height (m) | Storeys |
 |---|---|---:|---:|
-| TB0029 | residential | 61.1 | 21 |
-| TB0095 | office | 99.85 | 30 |
-| TB0527 | residential | 140 | 41 |
-| TB0378 | office | 181 | 39 |
-| TB0420 | residential | 202 | 55 |
-| TB0457 | office | 280 | 71 |
+| TB0030 | residential | 61.3 | 21 |
+| TB0098 | residential | 100.05 | 33 |
+| TB0272 | residential | 149.75 | 46 |
+| TB0419 | residential | 201.95 | 54 |
+| TB0027 | office | 59.6 | 14 |
+| TB0488 | office | 99.7 | 25 |
+| TB0596 | office | 199.6 | 43 |
+| TB0458 | office | 298.29 | 66 |
 
 `drift_profiles.csv`: anonymous model ID, storey number, elevation above the
 analysis base in metres, case ID, original global direction, response source and
@@ -24,7 +26,7 @@ influence coefficient `alpha_max`, and characteristic period in seconds.
 `alpha_max` is a spectral coefficient, not PGA. Cases are identified by
 the pair `(model_id, case_id)`.
 
-`modes.csv`: six first-translational modal records, one per illustrated building
+`modes.csv`: eight first-translational modal records, one per illustrated building
 and case. Each record includes the unreduced dynamic period `period_s`,
 reference and response-analysis spectrum periods, and their period reduction factors:
 
@@ -47,12 +49,13 @@ Read and reproduce the drift figure from the repository root:
 ```console
 python examples/read_drift_profiles.py
 python examples/plot_drift_profiles.py
+python examples/plot_building_models.py
 ```
 
 Reading requires only the Python standard library. Plotting additionally requires
 Matplotlib. Data and images: CC BY 4.0.
 
-六栋示例均属于正式目录，响应为精细模型 X/Y 层间位移角。
+八栋示例均属于正式目录，响应为精细模型 X/Y 层间位移角。
 位移角以无量纲小数保存，标高单位为 m。每栋对应自身分析工况，
 图片以百分数显示位移角，CSV 保留无量纲小数。示例用于展示完整沿高响应分布，不代表统一地震水准。完整表的可用状态见数据清单。
 

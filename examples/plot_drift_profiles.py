@@ -20,7 +20,7 @@ def main():
                          'axes.edgecolor':'#a6b7b3', 'axes.labelcolor':'#364f4a',
                          'text.color':'#173e3a', 'xtick.color':'#536b65',
                          'ytick.color':'#536b65', 'savefig.facecolor':'white'})
-    fig, axes = plt.subplots(2, 3, figsize=(13.3, 9.5))
+    fig, axes = plt.subplots(2, 4, figsize=(16.2, 9.5))
     for ax, case in zip(axes.flat, cases):
         mid = case['model_id']
         model = models[mid]
@@ -50,7 +50,7 @@ def main():
     fig.text(.06, .969, 'Interstorey drift profiles', fontsize=22, weight='bold')
     fig.text(.06, .933, 'Refined finite-element responses  /  Model-specific response-spectrum cases',
              fontsize=11, color='#536b65')
-    fig.text(.06, .025, 'Six catalog buildings • Database drift values • Each panel has its own axis scale',
+    fig.text(.06, .025, 'Eight catalog buildings • Database drift values • Each panel has its own axis scale',
              fontsize=10, color='#536b65')
     fig.subplots_adjust(left=.075, right=.965, bottom=.105, top=.84, wspace=.42, hspace=.63)
     out = ROOT/'assets/drift-profiles.png'

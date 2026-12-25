@@ -30,8 +30,8 @@
     8
   ],
   "illustrations": {
-    "model_count": 6,
-    "drift_record_count": 514,
+    "model_count": 8,
+    "drift_record_count": 604,
     "response_source": "refined_finite_element",
     "building_figure": "../assets/building-models.png",
     "drift_figure": "../assets/drift-profiles.png",
@@ -39,7 +39,7 @@
     "case_metadata": "../examples/data/analysis_cases.csv",
     "full_response_table": false,
     "drift_plot_unit": "percent",
-    "modal_record_count": 6,
+    "modal_record_count": 8,
     "modal_data": "../examples/data/modes.csv"
   },
   "value_convention": "database_reference_values",

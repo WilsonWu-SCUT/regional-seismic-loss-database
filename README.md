@@ -14,21 +14,22 @@ responses and material quantities.
 Browse buildings, material inventories, input spectra, modes and refined-model responses.
 The explorer opens in English by default; use the language button to switch to Chinese.
 
-[![Building Explorer desktop preview](assets/building-explorer-preview-wide.jpg)](https://regional-seismic-loss-building-explorer.edisonchenzy.chatgpt.site/web/)
+[![Building Explorer desktop preview](assets/building-explorer-TB0458.jpg)](https://regional-seismic-loss-building-explorer.edisonchenzy.chatgpt.site/web/)
 
-[Open preview image](assets/building-explorer-preview-wide.jpg) · [Launch the interactive explorer](https://regional-seismic-loss-building-explorer.edisonchenzy.chatgpt.site/web/)
+[Open preview image](assets/building-explorer-TB0458.jpg) · [Launch the interactive explorer](https://regional-seismic-loss-building-explorer.edisonchenzy.chatgpt.site/web/)
 
 ## Buildings at a glance
 
-![Six real structural models from the catalog, spanning residential and office buildings with analysis heights of 61.1 to 280 metres](assets/building-models.png)
+![Eight real structural models from the catalog, spanning residential and office buildings with analysis heights of 59.6 to 298.29 metres](assets/building-models.png)
 
-Six examples from the catalog. Each panel is independently scaled. Only static
+Four residential and four office examples, arranged by increasing analysis height
+within each row. Each illustration is independently scaled. Only static
 illustrations are distributed; model geometry and member records are outside
 the dataset scope.
 
 ## Interstorey drift profiles
 
-![Original X and Y interstorey drift profiles for the same six refined engineering models](assets/drift-profiles.png)
+![Original X and Y interstorey drift profiles for the same eight refined engineering models](assets/drift-profiles.png)
 
 The profiles are **refined finite-element model responses**, using the original
 global X/Y axes. Each building has its own response-spectrum analysis case;
@@ -44,7 +45,7 @@ Version 0.6.0 provides **602 building records and PNGs**, 23,458 storeys and sto
 material records, 602 building material inventories, 3,010 modal records,
 602 input-spectrum cases and 93,832 X/Y drift and equivalent-inertia acceleration
 record positions. Missing response values remain blank. Horizontal displacement
-and storey shear are not yet released. The six-building illustration subset remains available.
+and storey shear are not yet released. The eight-building illustration subset remains available.
 
 | Catalog attribute | Count |
 |---|---:|
