@@ -22,13 +22,14 @@ the dataset scope.
 The profiles are **refined finite-element model responses**, using the original
 global X/Y axes. Each building has its own response-spectrum analysis case;
 the figure shows the distribution with height at those model-specific conditions.
-The horizontal axis is drift ratio in units of 10⁻³.
+The horizontal axis shows drift ratio in percent; the CSV stores dimensionless ratios.
+Profiles include every storey in each building's analysis range.
 [Example values and case parameters](examples/data/README.md) accompany the
 figure, together with a [plotting example](examples/plot_drift_profiles.py).
 
 ## Available data
 
-Version 0.3.0 includes the **complete anonymous catalog**, six building
+Version 0.4.0 includes the **complete anonymous catalog**, six building
 illustrations, 514 example storey-direction drift values, CSV templates and a
 Python reader. The complete response, input-spectrum, modal and material tables
 are not yet released. The illustration subset is separate from those full tables.
@@ -75,7 +76,7 @@ of all full-data tables.
 | building_properties | Structure system, area, mass, design intensity and acceleration, basic wind pressure and period factor |
 | floors | Storey height, elevation, area and mass |
 | modes | Four translational modal roles, first torsional mode, X/Y mass participation and direction |
-| analysis_cases / spectra | Input spectrum, damping and earthquake demand level |
+| analysis_cases / spectra | Input spectrum, damping, earthquake demand level and response-analysis period factor |
 | responses | Refined-model X/Y drift, acceleration, horizontal displacement and storey shear |
 | materials_floor / materials_building | Concrete, reinforcement and structural steel totals and material intensities |
 | images | Anonymous static building illustrations |

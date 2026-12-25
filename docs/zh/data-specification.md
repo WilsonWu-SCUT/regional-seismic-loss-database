@@ -22,17 +22,20 @@
 `mode_role` 的五个值为 `translation_1`、`translation_2`、
 `translation_1_second`、`translation_2_second` 和 `torsion_1`。
 
-每条记录包含模态序号、动力周期 `period_s`、查谱周期 `period_spectrum_s`、
+每条记录包含模态序号、动力周期 `period_s`、参考查谱周期 `period_spectrum_s`、
 原模型 X/Y 有效质量参与系数和方向角。
 质量参与系数为 0–1 的比例，方向角为相对原模型 X 轴的角度，单位 °。
-查谱周期满足 `period_spectrum_s = period_s * period_reduction_factor`，
-其中 `0 < period_reduction_factor < 1`。响应仍按原模型 X/Y 轴提供。
+参考查谱周期满足 `period_spectrum_s = period_s * period_reduction_factor`，
+其中 `0 < period_reduction_factor < 1`。
+各响应工况实际使用的系数单独保存在 `analysis_cases.response_period_reduction_factor`，
+取值为 `0 < factor <= 1`，包括 1。响应仍按原模型 X/Y 轴提供。
 
 ## 响应
 
 响应为精细有限元模型的楼层质心代表响应。
 `response_source` 固定为 `refined_finite_element`，`direction` 为 `X` 或 `Y`。
 `case_id` 关联模型的分析工况及输入谱。
+响应表覆盖分析范围内全部楼层；使用者在统计分析阶段选择楼层与峰值范围。
 
 | quantity | 单位 | 内容 |
 |---|---|---|

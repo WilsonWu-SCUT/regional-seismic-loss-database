@@ -28,7 +28,7 @@ def main():
             rows = sorted((r for r in profiles if r['model_id'] == mid and
                            r['case_id'] == case['case_id'] and r['direction'] == direction),
                           key=lambda r:r['storey'])
-            ax.plot([r['idr']*1000 for r in rows], [r['elevation_m'] for r in rows],
+            ax.plot([r['idr']*100 for r in rows], [r['elevation_m'] for r in rows],
                     color=color, label=direction, lw=2.0)
         ax.set_title('%s  |  H = %g m\n%s  /  %s storeys' %
                      (mid, float(model['height_m']), model['occupancy'].capitalize(), model['storeys']),
@@ -42,7 +42,7 @@ def main():
         ax.xaxis.set_major_formatter(fmt)
         ax.grid(color='#e6eeeb', lw=.7)
         ax.set_axisbelow(True)
-        ax.set_xlabel('Interstorey drift ratio (×10⁻³)', labelpad=8)
+        ax.set_xlabel('Interstorey drift ratio (%)', labelpad=8)
         ax.set_ylabel('Elevation above base (m)', labelpad=8)
     handles, labels = axes.flat[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc='upper right', bbox_to_anchor=(.96, .97),

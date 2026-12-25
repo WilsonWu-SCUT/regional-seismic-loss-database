@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.3.0",
+  "schema_version": "0.4.0",
   "tables": {
     "models": {
       "file": "models.csv",
@@ -71,7 +71,8 @@
         "spectrum_id": "str",
         "level": "str",
         "damping_ratio": "float",
-        "spectrum_scale_factor": "float"
+        "spectrum_scale_factor": "float",
+        "response_period_reduction_factor": "float"
       },
       "key": [
         "model_id",

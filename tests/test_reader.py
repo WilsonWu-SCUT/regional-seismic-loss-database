@@ -57,7 +57,7 @@ class ReaderTests(unittest.TestCase):
             for i,role in enumerate(SCHEMA['mode_roles'])])
         self.spectra()
         self.write('analysis_cases',[dict(model_id='TB0001',case_id='CASE1',spectrum_id='S1',
-                                          level='medium_earthquake',damping_ratio=.05,spectrum_scale_factor=2)])
+                                          level='medium_earthquake',damping_ratio=.05,spectrum_scale_factor=2,response_period_reduction_factor=.9)])
         responses = []
         for direction in ('X','Y'):
             for quantity,unit in SCHEMA['response_units'].items():
@@ -190,6 +190,44 @@ class ReaderTests(unittest.TestCase):
         rows[0]['period_reduction_factor'] = 1
         self.write('building_properties',rows)
         self.assertFalse(self.db().validate(release=True)['ok'])
+
+    def test_case_factor_one_is_valid_and_used_for_response_period(self):
+        self.full_fixture()
+        cases = self.db().read('analysis_cases')
+        cases[0]['response_period_reduction_factor'] = 1
+        self.write('analysis_cases',cases)
+        db = self.db()
+        self.assertEqual(db.validate(release=True)['errors'],[])
+        self.assertAlmostEqual(db.read('modes')[0]['period_spectrum_s'],.9)
+        self.assertAlmostEqual(db.response_spectrum_period('TB0001','CASE1','translation_1'),1.)
+
+    def test_case_factor_point_99_is_preserved(self):
+        self.full_fixture()
+        cases = self.db().read('analysis_cases')
+        cases[0]['response_period_reduction_factor'] = .99
+        self.write('analysis_cases',cases)
+        db = self.db()
+        self.assertTrue(db.validate(release=True)['ok'])
+        self.assertAlmostEqual(db.response_spectrum_period('TB0001','CASE1','translation_1'),.99)
+
+    def test_invalid_case_period_factor_is_rejected(self):
+        self.full_fixture()
+        for factor in (0,-.1,1.01):
+            with self.subTest(factor=factor):
+                cases = self.db().read('analysis_cases')
+                cases[0]['response_period_reduction_factor'] = factor
+                self.write('analysis_cases',cases)
+                db = self.db()
+                self.assertIn('analysis_cases: response period reduction factor must be in (0,1]',db.validate()['errors'])
+                with self.assertRaises(DataError):
+                    db.response_spectrum_period('TB0001','CASE1','translation_1')
+
+    def test_response_reader_retains_the_roof_and_all_other_storeys(self):
+        self.write('models',[dict(model_id='TB0001',occupancy='office',height_m=30,storeys=10)])
+        self.write('responses',[self.response(storey=i,value=i*.0001) for i in range(1,11)])
+        rows = self.db().responses('TB0001',quantity='idr',direction='X')
+        self.assertEqual({r['storey'] for r in rows},set(range(1,11)))
+        self.assertAlmostEqual(next(r['value'] for r in rows if r['storey']==10),.001)
 
     def test_unknown_demand_level_is_rejected(self):
         self.full_fixture()

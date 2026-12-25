@@ -140,6 +140,26 @@ class Database:
                 and (direction is None or r['direction'] == direction)
                 and (case_id is None or r['case_id'] == case_id)]
 
+    def response_spectrum_period(self, model_id, case_id, mode_role):
+        """Return the mode's spectrum period for the specified analysis case."""
+        self._check_model(model_id)
+        if mode_role not in self.schema['mode_roles']:
+            raise DataError('Unknown modal role')
+        cases = [r for r in self.read('analysis_cases')
+                 if r['model_id'] == model_id and r['case_id'] == case_id]
+        if not cases:
+            raise DataError('Unknown analysis case for this model')
+        factor = cases[0]['response_period_reduction_factor']
+        if not 0 < factor <= 1:
+            raise DataError('Response period reduction factor must be in (0,1]')
+        modes = [r for r in self.read('modes')
+                 if r['model_id'] == model_id and r['mode_role'] == mode_role]
+        if not modes:
+            raise DataUnavailableError('Modal properties are unavailable for this model')
+        if modes[0]['period_s'] <= 0:
+            raise DataError('Modal period must be positive')
+        return modes[0]['period_s'] * factor
+
     def spectral_acceleration(self, spectrum_id, period_s):
         """Linearly interpolate supplied ordinates in m/s²; do not extrapolate."""
         if not math.isfinite(period_s) or period_s < 0:
@@ -270,6 +290,8 @@ class Database:
                 errors.append('analysis_cases: invalid damping')
             if c['level'] not in ('frequent_earthquake','design_basis','medium_earthquake','maximum_considered'):
                 errors.append('analysis_cases: unknown demand-level label')
+            if not 0 < c['response_period_reduction_factor'] <= 1:
+                errors.append('analysis_cases: response period reduction factor must be in (0,1]')
             if c['spectrum_scale_factor'] <= 0:
                 errors.append('analysis_cases: spectrum scale factor must be positive')
 
