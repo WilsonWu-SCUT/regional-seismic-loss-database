@@ -359,7 +359,7 @@ class ReaderTests(unittest.TestCase):
             rows = list(csv.DictReader(handle))
         with (ROOT/'examples/data/analysis_cases.csv').open(encoding='utf-8') as handle:
             cases = list(csv.DictReader(handle))
-        self.assertEqual(len(rows),604)
+        self.assertEqual(len(rows),622)
         self.assertEqual(len(cases),8)
         keys = {(r['model_id'],r['storey'],r['case_id'],r['direction']) for r in rows}
         self.assertEqual(len(keys),len(rows))

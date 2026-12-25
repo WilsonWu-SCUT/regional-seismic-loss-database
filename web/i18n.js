@@ -9,7 +9,7 @@ const strings = {
   "建筑目录 602": "Building catalog 602",
   "住宅 346 栋 · 办公楼 256 栋": "346 residential · 256 office buildings",
   "搜索建筑编号": "Search building ID",
-  "如 TB0458": "e.g. TB0458",
+  "如 TB0275": "e.g. TB0275",
   "建筑功能": "Occupancy",
   "全部建筑": "All buildings",
   "住宅": "Residential",

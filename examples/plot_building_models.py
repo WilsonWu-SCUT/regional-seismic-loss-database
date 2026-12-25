@@ -13,12 +13,12 @@ def main():
         models={r['model_id']:r for r in csv.DictReader(f)}
     with (ROOT/'examples/data/analysis_cases.csv').open(encoding='utf8') as f:
         ids=[r['model_id'] for r in csv.DictReader(f)]
-    groups=[('Residential',[m for m in ids if models[m]['occupancy']=='residential'],.55,.29,.87),
-            ('Office',[m for m in ids if models[m]['occupancy']=='office'],.10,.36,.49)]
+    groups=[('Residential',[m for m in ids if models[m]['occupancy']=='residential'],.56,.30,.89),
+            ('Office',[m for m in ids if models[m]['occupancy']=='office'],.115,.32,.475)]
     plt.rcParams.update({'font.family':'DejaVu Sans','text.color':'#143237','savefig.facecolor':'white'})
     fig=plt.figure(figsize=(16,10),facecolor='white')
     fig.text(.045,.963,'Building configurations',fontsize=24,weight='bold')
-    fig.text(.045,.923,'Eight engineering models from the 602-building catalog',fontsize=12,color='#62777a')
+    fig.text(.045,.923,'100–200 m analysis height | Eight models from the 602-building catalog',fontsize=12,color='#62777a')
     for label,selected,baseline,max_height,heading_y in groups:
         fig.text(.045,heading_y,label,fontsize=17,weight='bold')
         max_h=max(float(models[mid]['height_m']) for mid in selected)

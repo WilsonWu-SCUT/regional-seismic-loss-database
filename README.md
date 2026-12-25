@@ -14,16 +14,16 @@ responses and material quantities.
 Browse buildings, material inventories, input spectra, modes and refined-model responses.
 The explorer opens in English by default; use the language button to switch to Chinese.
 
-[![Building Explorer desktop preview](assets/building-explorer-TB0458.jpg)](https://regional-seismic-loss-building-explorer.edisonchenzy.chatgpt.site/web/)
+[![Building Explorer desktop preview](assets/building-explorer-TB0275.jpg)](https://regional-seismic-loss-building-explorer.edisonchenzy.chatgpt.site/web/)
 
-[Open preview image](assets/building-explorer-TB0458.jpg) · [Launch the interactive explorer](https://regional-seismic-loss-building-explorer.edisonchenzy.chatgpt.site/web/)
+[Open preview image](assets/building-explorer-TB0275.jpg) · [Launch the interactive explorer](https://regional-seismic-loss-building-explorer.edisonchenzy.chatgpt.site/web/)
 
 ## Buildings at a glance
 
-![Eight real structural models from the catalog, spanning residential and office buildings with analysis heights of 59.6 to 298.29 metres](assets/building-models.png)
+![Eight real structural models from the catalog, spanning residential and office buildings with analysis heights of 100 to 200 metres](assets/building-models.png)
 
-Four residential and four office examples, arranged by increasing analysis height
-within each row. Each illustration is independently scaled. Only static
+Four residential and four office examples with analysis heights between 100 and
+200 m, arranged by increasing height within each row. Each illustration is independently scaled. Only static
 illustrations are distributed; model geometry and member records are outside
 the dataset scope.
 
