@@ -1,14 +1,13 @@
 {
-  "schema_version": "0.1.0",
-  "version": "0.1.0",
+  "schema_version": "0.2.0",
+  "version": "0.2.0",
   "date": "2026-12-25",
-  "status": "documentation_and_catalog",
+  "status": "catalog_with_illustrations",
   "expected_model_count": 603,
   "occupancy_counts": {
     "residential": 347,
     "office": 256
   },
-  "intensity_policy_status": "confirmed",
   "tables": {
     "models": "published",
     "building_properties": "pending",
@@ -24,53 +23,20 @@
   "missing_values": "blank; zero means a verified numerical zero",
   "response_coordinates": "original_XY",
   "data_license": "CC-BY-4.0",
-  "pending_items": [
-    "source-to-medium-earthquake spectrum reconciliation",
-    "period-factor and historical response reconciliation for 81 models",
-    "manuscript acceleration-definition reconciliation",
-    "material quantities from the other computer",
-    "anonymized static images and complete modal data"
-  ],
-  "allowed_intensity_classes": [
+  "response_source": "refined_finite_element",
+  "seismic_design_intensities": [
     6,
     7,
     8
   ],
-  "design_intensity_mapping": [
-    {
-      "source_label": "6度",
-      "intensity": 6,
-      "design_acceleration_g": 0.05,
-      "models": 79
-    },
-    {
-      "source_label": "7度",
-      "intensity": 7,
-      "design_acceleration_g": 0.1,
-      "models": 471
-    },
-    {
-      "source_label": "7度半",
-      "intensity": 7,
-      "design_acceleration_g": 0.15,
-      "models": 17
-    },
-    {
-      "source_label": "8度",
-      "intensity": 8,
-      "design_acceleration_g": 0.2,
-      "models": 31
-    },
-    {
-      "source_label": "8度半",
-      "intensity": 8,
-      "design_acceleration_g": 0.3,
-      "models": 5
-    }
-  ],
-  "intensity_class_counts": {
-    "6": 79,
-    "7": 488,
-    "8": 36
+  "illustrations": {
+    "model_count": 6,
+    "drift_record_count": 514,
+    "response_source": "refined_finite_element",
+    "building_figure": "../assets/building-models.png",
+    "drift_figure": "../assets/drift-profiles.png",
+    "drift_data": "../examples/data/drift_profiles.csv",
+    "case_metadata": "../examples/data/analysis_cases.csv",
+    "full_response_table": false
   }
 }

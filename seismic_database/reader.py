@@ -106,6 +106,8 @@ class Database:
                         except ValueError as exc:
                             raise DataError(f'{table}:{number}: invalid {name}') from exc
                         typed[name] = parsed
+                    if table == 'responses' and typed['response_source'] != self.schema['response_source']:
+                        raise DataError(f'{table}:{number}: response_source must be refined_finite_element')
                     key = tuple(typed[k] for k in spec['key'])
                     if key in seen:
                         raise DataError(f'{table}:{number}: duplicate key')
@@ -141,8 +143,7 @@ class Database:
     @staticmethod
     def reconstruct_response(row):
         """Check a declared adjustment chain; never modify the stored record."""
-        names = ('value_raw', 'spectrum_factor', 'normalization_factor',
-                 'shear_weight_factor_applied', 'comparison_factor')
+        names = ('value_raw', 'spectrum_factor', 'shear_weight_factor_applied')
         if any(row.get(k) is None for k in names):
             raise DataError('Response adjustment chain is incomplete')
         values = [row[k] for k in names]
@@ -208,9 +209,9 @@ class Database:
 
         properties = {r['model_id']:r for r in tables.get('building_properties', [])}
         for r in properties.values():
-            allowed_intensities = self.manifest.get('allowed_intensity_classes', (6,7,8,9))
+            allowed_intensities = self.manifest.get('seismic_design_intensities', (6,7,8,9))
             if r['fortification_intensity'] not in allowed_intensities:
-                errors.append('building_properties: intensity is outside the declared cohort policy')
+                errors.append('building_properties: intensity is outside the dataset range')
             if not 0 < r['period_reduction_factor'] < 1:
                 errors.append('building_properties: period reduction must be between 0 and 1, exclusive')
             if any(r[k] <= 0 for k in ('total_floor_area_m2', 'total_mass_t', 'mean_storey_height_m', 'basic_wind_pressure_kpa')):
@@ -219,8 +220,6 @@ class Database:
             if not any(math.isclose(r['design_acceleration_g'], v, abs_tol=1e-8)
                        for v in accelerations.get(r['fortification_intensity'], ())):
                 errors.append('building_properties: intensity and design acceleration are inconsistent')
-        if release and self.manifest.get('intensity_policy_status') != 'confirmed':
-            errors.append('Design-intensity grouping is not confirmed')
 
         floor_rows = tables.get('floors', [])
         floor_keys = {(r['model_id'], r['storey']) for r in floor_rows}

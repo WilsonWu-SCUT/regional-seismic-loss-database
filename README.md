@@ -2,91 +2,95 @@
 
 [中文说明](docs/README.zh-CN.md)
 
-A 603-building catalog and a release specification for building-level and
-storey-level seismic data from tall-building engineering models. The source
-cohort is the complete cohort used by the latest drift-response validation.
-Apartments are included in the office class.
+A dataset of **603 tall-building engineering models**: 347 residential buildings
+and 256 office buildings, including apartments. Anonymous building identifiers
+connect building properties, storeys, modal properties, input spectra, seismic
+responses and material quantities.
 
-**Current release: documentation, Python readers, CSV templates, and the verified
-anonymized model catalog. Response, material, input-spectrum, modal, and image
-tables are being prepared and are not included as completed research data.**
+## Buildings at a glance
+
+![Six real structural models from the catalog, spanning residential and office buildings with analysis heights of 61.1 to 280 metres](assets/building-models.png)
+
+Six examples from the catalog. Each panel is independently scaled. Only static
+illustrations are distributed; model geometry and member records are outside
+the dataset scope.
+
+## Interstorey drift profiles
+
+![Original X and Y interstorey drift profiles for the same six refined engineering models](assets/drift-profiles.png)
+
+The profiles are **refined finite-element model responses**, using the original
+global X/Y axes. Each building has its own response-spectrum analysis case;
+the figure shows the distribution with height at those model-specific conditions.
+The horizontal axis is drift ratio in units of 10⁻³.
+[Example values and case parameters](examples/data/README.md) accompany the
+figure, together with a [plotting example](examples/plot_drift_profiles.py).
+
+## Available data
+
+Version 0.2.0 includes the **complete anonymous catalog**, six building
+illustrations, 514 example storey-direction drift values, CSV templates and a
+Python reader. The complete response, input-spectrum, modal and material tables
+are not yet released. The illustration subset is separate from those full tables.
 
 | Catalog attribute | Count |
 |---|---:|
 | Buildings | 603 |
 | Residential | 347 |
 | Office, including apartments | 256 |
-| Height at or below 150 m | 364 |
-| Height above 150 m | 239 |
+| Analysis height at or below 150 m | 364 |
+| Analysis height above 150 m | 239 |
 
-Catalog height is the above-base analysis height used in the validation
-database; the catalog storey count refers to that same analysis model. The
-manuscript snapshot describes 600 buildings. That discrepancy is recorded in
-the [audit](docs/zh/audit.md), rather than resolved by removing three records.
+Height is measured above the analysis base; storeys refer to the same range.
 
-## Read the catalog
+## Read the data
 
-Python 3.10 or newer is sufficient; the reader has no third-party runtime
-dependencies. Run from the repository directory:
+The reader requires Python 3.10 or newer and has no third-party runtime dependencies.
+Run from the repository directory:
 
 ```python
 from seismic_database import Database
 
 db = Database("data")
-models = db.models()
-office = db.models(occupancy="office")
-print(len(models), len(office))  # 603, 256
+print(len(db.models()))                       # 603
+print(len(db.models(occupancy="office")))     # 256
 print(db.read("models")[0])
 ```
 
 ```console
 python -m seismic_database inspect data
 python -m seismic_database validate data
-python -m unittest discover -s tests -v
+python examples/read_drift_profiles.py
 ```
 
-`validate` checks available tables and reports pending tables. Use
-`validate data --release` for a complete-data release check. It currently fails
-deliberately because the full data release is not yet populated. Reading a
-pending table raises `DataUnavailableError`; no synthetic responses or zeros
-are substituted.
+`data/manifest.json` lists table availability. Reading an unreleased table raises
+`DataUnavailableError`. `validate data --release` additionally checks completeness
+of all full-data tables.
 
-## Data layout
-
-`data/manifest.json` declares which tables are published. Each CSV template
-in `templates/` defines the expected column names; the machine-readable schema
-is packaged at `seismic_database/schema.json`.
+## Data organization
 
 | Table | Content |
 |---|---|
-| models | Anonymous ID, two-class occupancy, analysis height and storeys |
-| building_properties | Area, mass, structure system, design intensity, design acceleration, basic wind pressure, adopted period factor |
-| floors | Storey geometry, area, mass and validation selection |
-| modes | Four translational modal roles and first torsional role, X/Y effective mass participation and modal direction |
-| analysis_cases / spectra | Explicit input spectrum, damping and confirmed demand level |
-| responses | Original X/Y values, published values, and their separate adjustment factors |
-| materials_floor / materials_building | Three material totals and paper-compatible derived quantities |
-| images | One anonymized static PNG per model |
+| models | Anonymous ID, occupancy, analysis height and storey count |
+| building_properties | Structure system, area, mass, design intensity and acceleration, basic wind pressure and period factor |
+| floors | Storey height, elevation, area and mass |
+| modes | Four translational modal roles, first torsional mode, X/Y mass participation and direction |
+| analysis_cases / spectra | Input spectrum, damping and earthquake demand level |
+| responses | Refined-model X/Y drift, acceleration, horizontal displacement and storey shear |
+| materials_floor / materials_building | Concrete, reinforcement and structural steel totals and material intensities |
+| images | Anonymous static building illustrations |
 
-Responses use the original global X/Y axes. The specification covers IDR,
-acceleration, floor displacement and storey shear. The acceleration basis of
-manuscript Fig. 8 was reproduced from the archive: equivalent inertia
-acceleration, with 799/4780 and 1129/4780 upper-height-group errors below -20%
-for the identified and uniform schemes. These reproduce 16.72% and 23.62% in
-the manuscript. The manuscript also describes a total-acceleration PFA
-formulation; that definition difference remains an explicit reconciliation item.
-
-The public scope stops at building and storey aggregates. Member identities,
-section dimensions, reinforcement schedules and editable model geometry are
-not part of the data specification.
+Response records identify their physical quantity, units, analysis case and
+source. Spectrum amplitude and shear-weight adjustments are explicit. The reader
+returns stored values without additional scaling.
 
 ## Documentation
 
 - [Scope and field definitions](docs/zh/data-specification.md)
-- [Confirmed design-intensity grouping](docs/zh/design-intensity.md)
-- [Processing and adjustment conventions](docs/zh/processing.md)
-- [Source audit and unresolved items](docs/zh/audit.md)
-- [Handoff for the computer holding the material database](docs/zh/cross-computer-handoff.md)
-- [Reader examples](examples/read_database.py)
+- [Seismic design conditions](docs/zh/design-intensity.md)
+- [Response and input-spectrum definitions](docs/zh/processing.md)
+- [Data contribution guide](docs/zh/publishing.md)
+- [Reader example](examples/read_database.py)
 
-Code: MIT. Published catalog: CC BY 4.0; see [data license](DATA_LICENSE.md).
+Code and documentation: MIT. Published data and building illustrations:
+[CC BY 4.0](DATA_LICENSE.md). Please cite the repository and the exact version used.

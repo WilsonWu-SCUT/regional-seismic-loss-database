@@ -1,92 +1,78 @@
 # 数据范围与字段规范
 
-## 样本范围
+## 样本与标识
 
-唯一模型名单为最新位移角验证的 603 栋，不能用 738 栋总表直接替换。
-目录按验证名单的既有顺序分配 `TB0001` 至 `TB0603`，编号一旦发布就保持稳定。
-原工程名称、手机号、时间序列及本地路径只在作者私有映射中保存。
-
-建筑功能只允许 `residential` 和 `office`，酒店公寓合并为 `office`。
-目录高度和层数采用验证模型的同一地上分析范围。
+数据库包含 603 栋高层建筑，使用稳定的匿名编号 `TB0001` 至 `TB0603`。
+建筑功能为 `residential`（住宅）和 `office`（办公楼，含公寓）。
+分析高度、层数、面积、质量和材料统计采用相同的地上分析范围。
+公开数据包括整栋和逐层信息，以及静态模型图片。
 
 ## 建筑与楼层
 
-不提供平面长宽、等效尺寸、精确地址、场地类别和地震分组。
-楼面面积仍保留，用于质量、材料和论文损失计算。
-建筑表保留结构体系、总楼面面积、地上分析质量、平均层高、设防烈度、
-设防加速度和基本风压。基本风压为必填项，单位 kPa。
+`building_properties` 包含结构体系、总楼面面积 m²、分析质量 t、平均层高 m、
+设防烈度、设计基本地震加速度 g、基本风压 kPa 和周期折减系数。
+设防烈度与设计基本地震加速度分别保存，取值见[抗震设防条件](design-intensity.md)。
 
-设防烈度与设计基本地震加速度成对保存，不用反应谱平台值反推设计加速度。
-已确认按源设防条件归为 6/7/8 度：7度半归 7 度、8度半归 8 度，
-同时分别保留其真实设计加速度 0.15g 和 0.30g。
-6 度为 0.05g，普通 7 度为 0.10g，普通 8 度为 0.20g。
-完整映射及数量见[设防归并规则](design-intensity.md)。
-具体输入谱通过 `spectrum_id` 关联，所以精简设计条件不会丢失实际谱形。
-
-楼层表给出地上层号、层高 m、相对基底标高 m、面积 m²、质量 t，
-以及是否属于既有验证选层。缺失保留空值。分析质量与结构材料质量分别定义。
+`floors` 包含地上层号、层高 m、相对分析基底标高 m、面积 m² 和质量 t。
+`storey=1` 为分析范围内最下一层；标高自基底起算。分析质量和结构材料质量分别定义。
 
 ## 模态
 
-保留两个主平动模态及其二阶平动模态，以及一阶扭转模态。模态角色为
-`translation_1`、`translation_2`、`translation_1_second`、
-`translation_2_second`、`torsion_1`；不额外发布高阶扭转模态。
+保留两个主平动模态、与其对应的二阶平动模态和一阶扭转模态。
+`mode_role` 的五个值为 `translation_1`、`translation_2`、
+`translation_1_second`、`translation_2_second` 和 `torsion_1`。
 
-每条记录包含源模态序号、未折减动力周期 s、用于查谱的折减周期 s、
-原模型 X/Y 模态有效质量参与系数和方向角。
-质量参与系数用 0 到 1 的比例表示；源表的百分数应除以 100。
-不能用 `XMoveCoe/YMoveCoe` 代替 `XMassFactor/YMassFactor`。
-方向角对应源 `Rotation`，单位为度，相对原模型 X 轴。
-模态角色不改变响应的坐标；所有响应仍用原 X/Y。
+每条记录包含模态序号、动力周期 `period_s`、查谱周期 `period_spectrum_s`、
+原模型 X/Y 有效质量参与系数和方向角。
+质量参与系数为 0–1 的比例，方向角为相对原模型 X 轴的角度，单位 °。
+查谱周期满足 `period_spectrum_s = period_s * period_reduction_factor`，
+其中 `0 < period_reduction_factor < 1`。响应仍按原模型 X/Y 轴提供。
 
 ## 响应
 
-统一表述为楼层质心代表响应。方向只允许 `X`、`Y`。
+响应为精细有限元模型的楼层质心代表响应。
+`response_source` 固定为 `refined_finite_element`，`direction` 为 `X` 或 `Y`。
+`case_id` 关联模型的分析工况及输入谱。
 
 | quantity | 单位 | 内容 |
 |---|---|---|
 | idr | ratio | 层间位移角，无量纲小数 |
-| acceleration | m/s2 | 明确标注来源定义的楼层加速度 |
+| acceleration | m/s2 | 楼层加速度 |
 | displacement | mm | 楼层水平位移 |
 | story_shear | kN | 楼层剪力 |
 
-加速度须标注 `equivalent_inertia` 或 `absolute_pfa`。
-`equivalent_inertia` 对应现有验证中的 `FCQC / FloorMass`；
-`absolute_pfa` 对应包含残余地面加速度项的绝对加速度。
-本次已复现论文图 8 的比例，图中验证数据对应 `equivalent_inertia`。
-数据库保留这组论文验证采用值；不能把它改标为绝对 PFA。
-论文第 3.1 节的公式定义与图中采用值仍需对齐。
+加速度记录通过 `acceleration_kind` 区分定义：
+`equivalent_inertia` 为楼层惯性力除以楼层质量；
+`absolute_pfa` 为包含地面加速度贡献的楼层绝对峰值加速度。
+其他响应量的 `acceleration_kind` 留空。
 
-每条响应分别保留原始值、发表值、谱幅值系数、归一化系数、
-记录中的剪重比调整系数、实际追加的剪重比系数和比较放大系数。
-`shear_weight_factor_recorded` 表示存档记录，不证明源值尚未调整；
-`shear_weight_factor_applied` 才参与本次重建。未经核对时状态为 `pending`。
-读者获得的是已经保存的数值，读取代码不自动再次调整。
+每条响应保存 `value_raw` 和 `value_published`，以及谱幅值系数、
+源记录剪重比系数和实际施加的剪重比系数。
+具体定义见[响应与输入反应谱](processing.md)。
+读取代码直接返回保存值。
 
 ## 材料
 
-只给每层和整栋三类材料合计：混凝土 m³、钢筋 kg、结构钢 kg。
-不拆到梁柱墙类别或单个构件。地上范围与论文保持一致，
-明确梁板层归属、跨层构件分摊和屋面统计范围。
+`materials_floor` 和 `materials_building` 分别给出逐层和整栋的混凝土 m³、
+钢筋 kg、结构钢 kg。逐层合计与整栋总量一致。
+`quantity_source=design_aggregate` 表示设计汇总量，`estimated` 表示估计量。
+楼层材料统计的层归属、跨层分摊和屋面范围随数据版本说明。
 
-实际逐层汇总用 `quantity_source=design_aggregate`；
-如另外提供估计值，必须用 `estimated` 标注。不得把整栋均分伪装为逐层实际量。
-真实零与缺失不同；没有结构钢时填 0，尚未获得时保留空值。
-
-论文派生指标：
+材料强度指标：
 
 - `YC = concrete_m3 / above_ground_area_m2`，m³/m²。
 - `YR = reinforcement_related_kg / concrete_m3`，kg/m³。
 - `YS = separately_modelled_steel_kg / above_ground_area_m2`，kg/m²。
 
-按整栋 `structural_steel / (reinforcement + structural_steel)` 分类：
-低含钢类小于 0.1，中含钢类为 [0.1,0.5)，高含钢类不小于 0.5。
-低含钢类计算 YR 时合并钢筋和结构钢，YS 为 0；原始结构钢列仍保存真实值。
-计算楼层派生量时沿用整栋类别，不能重新按层分类后替换论文口径。
+整栋结构钢占钢筋与结构钢合计的比例小于 0.1 时为 `low`，
+[0.1, 0.5) 为 `intermediate`，不小于 0.5 为 `high`。
+`low` 类的 YR 使用钢筋与结构钢合计，YS 为 0；结构钢原始用量单独保存。
+楼层指标沿用该栋建筑的材料类别。
 
-## 图片
+## 图片与缺失值
 
-每个模型一张静态 PNG。文件及图内只用匿名编号；统一视角、图例和坐标方向。
-重新渲染时清除项目名、手机号及原始时间标识，不发布可还原构件信息的几何文件。
+模型静态图使用匿名编号，逐栋图片文件名为 `model_id.png`。
+统一图例，并说明视角与缩放方式。
 
-完整列名、数据类型和键见 `seismic_database/schema.json`，模板在 `templates/`。
+空单元格表示缺失，数值 0 表示已知零值。
+表头、类型和主键见 `seismic_database/schema.json`，CSV 表头模板在 `templates/`。

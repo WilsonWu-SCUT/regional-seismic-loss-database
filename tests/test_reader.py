@@ -19,7 +19,6 @@ class ReaderTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.directory = Path(self.temp.name)
         self.manifest = {'status':'test_fixture','expected_model_count':1,
-                         'intensity_policy_status':'confirmed',
                          'tables':{t:'pending' for t in SCHEMA['tables']}}
         self.write('models',[dict(model_id='TB0001',occupancy='office',height_m=3,storeys=1)])
 
@@ -37,9 +36,9 @@ class ReaderTests(unittest.TestCase):
     def response(self, **updates):
         row = dict(model_id='TB0001',storey=1,case_id='CASE1',direction='X',quantity='idr',
                    acceleration_kind=None,unit='ratio',value_raw=.001,spectrum_factor=2,
-                   normalization_factor=.5,shear_weight_factor_recorded=1.4,
-                   shear_weight_factor_applied=1,comparison_factor=1.05,
-                   value_published=.00105,adjustment_status='verified')
+                   response_source='refined_finite_element',shear_weight_factor_recorded=1.4,
+                   shear_weight_factor_applied=1,
+                   value_published=.002,adjustment_status='verified')
         return {**row,**updates}
 
     def spectra(self):
@@ -50,9 +49,9 @@ class ReaderTests(unittest.TestCase):
         self.write('building_properties',[dict(model_id='TB0001',structure_system='shear_wall',
             total_floor_area_m2=100,total_mass_t=200,mean_storey_height_m=3,
             fortification_intensity=7,design_acceleration_g=.1,basic_wind_pressure_kpa=.5,
-            period_reduction_factor=.9,period_reduction_method='retained')])
+            period_reduction_factor=.9)])
         self.write('floors',[dict(model_id='TB0001',storey=1,height_m=3,elevation_m=3,
-                                 area_m2=100,mass_t=200,is_validation_selected=True)])
+                                 area_m2=100,mass_t=200)])
         self.write('modes',[dict(model_id='TB0001',mode_role=role,mode_index=i+1,
             period_s=1,period_spectrum_s=.9,associated_direction='X' if i%2 == 0 else 'Y',
             mass_participation_x=.3,mass_participation_y=.2,direction_angle_deg=0)
@@ -126,20 +125,37 @@ class ReaderTests(unittest.TestCase):
     def test_stored_response_is_not_rescaled_on_read(self):
         self.write('responses',[self.response()])
         row = self.db().responses('TB0001')[0]
-        self.assertAlmostEqual(row['value_published'],.00105)
-        self.assertAlmostEqual(Database.reconstruct_response(row),.00105)
+        self.assertAlmostEqual(row['value_published'],.002)
+        self.assertAlmostEqual(Database.reconstruct_response(row),.002)
 
     def test_recorded_shear_weight_is_not_automatically_applied(self):
         row = self.response(shear_weight_factor_recorded=8)
-        self.assertAlmostEqual(Database.reconstruct_response(row),.00105)
+        self.assertAlmostEqual(Database.reconstruct_response(row),.002)
 
     def test_wrong_adjustment_chain_is_rejected(self):
-        self.write('responses',[self.response(value_published=.002)])
+        self.write('responses',[self.response(value_published=.003)])
         self.assertIn('responses: published value does not match declared factors',self.db().validate()['errors'])
 
     def test_acceleration_definition_is_required(self):
         self.write('responses',[self.response(quantity='acceleration',unit='m/s2')])
         self.assertIn('responses: acceleration definition is required',self.db().validate()['errors'])
+
+    def test_response_source_is_checked_before_returning_data(self):
+        self.write('responses',[self.response(response_source='unsupported_source')])
+        with self.assertRaisesRegex(DataError,'response_source must be refined_finite_element'):
+            self.db().responses('TB0001')
+
+    def test_legacy_comparison_columns_are_not_accepted(self):
+        self.write('responses',[self.response()])
+        path = self.directory/'responses.csv'
+        with path.open(encoding='utf-8-sig') as handle:
+            rows = list(csv.reader(handle))
+        rows[0].append('external_calibration_factor')
+        rows[1].append('1.05')
+        with path.open('w',newline='') as f:
+            csv.writer(f).writerows(rows)
+        with self.assertRaises(DataError):
+            self.db().responses('TB0001')
 
     def test_spectrum_interpolation_and_no_extrapolation(self):
         self.spectra()
@@ -153,14 +169,14 @@ class ReaderTests(unittest.TestCase):
         self.full_fixture()
         self.assertEqual(self.db().validate(release=True)['errors'],[])
 
-    def test_intensity_outside_declared_cohort_policy_is_rejected(self):
+    def test_intensity_outside_dataset_range_is_rejected(self):
         self.full_fixture()
-        self.manifest['allowed_intensity_classes'] = [6,7,8]
+        self.manifest['seismic_design_intensities'] = [6,7,8]
         rows = self.db().read('building_properties')
         rows[0]['fortification_intensity'] = 9
         rows[0]['design_acceleration_g'] = .4
         self.write('building_properties',rows)
-        self.assertIn('building_properties: intensity is outside the declared cohort policy',self.db().validate()['errors'])
+        self.assertIn('building_properties: intensity is outside the dataset range',self.db().validate()['errors'])
 
     def test_period_factor_one_blocks_release(self):
         self.full_fixture()
@@ -212,6 +228,28 @@ class ReaderTests(unittest.TestCase):
         self.full_fixture()
         (self.directory/'TB0001.png').write_bytes(b'\x89PNG\r\n\x1a\n')
         self.assertIn('images: incomplete PNG or invalid chunk CRC',self.db().validate()['errors'])
+
+    def test_illustration_subset_has_complete_original_xy_profiles(self):
+        models = {m['model_id']:m for m in Database(ROOT/'data').models()}
+        with (ROOT/'examples/data/drift_profiles.csv').open(encoding='utf-8') as handle:
+            rows = list(csv.DictReader(handle))
+        with (ROOT/'examples/data/analysis_cases.csv').open(encoding='utf-8') as handle:
+            cases = list(csv.DictReader(handle))
+        self.assertEqual(len(rows),514)
+        self.assertEqual(len(cases),6)
+        keys = {(r['model_id'],r['storey'],r['case_id'],r['direction']) for r in rows}
+        self.assertEqual(len(keys),len(rows))
+        case_keys = {(c['model_id'],c['case_id']) for c in cases}
+        for row in rows:
+            self.assertEqual(row['response_source'],'refined_finite_element')
+            self.assertIn((row['model_id'],row['case_id']),case_keys)
+            self.assertGreaterEqual(float(row['idr']),0)
+        for mid,case_id in case_keys:
+            self.assertIn(mid,models)
+            profile = [r for r in rows if r['model_id'] == mid and r['case_id'] == case_id]
+            expected = {(str(i),d) for i in range(1,models[mid]['storeys']+1) for d in ('X','Y')}
+            self.assertEqual({(r['storey'],r['direction']) for r in profile},expected)
+            self.assertAlmostEqual(max(float(r['elevation_m']) for r in profile),models[mid]['height_m'],places=4)
 
 
 if __name__ == '__main__':

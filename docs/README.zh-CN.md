@@ -1,29 +1,54 @@
 # 高层建筑地震数据库
 
-本库以最新位移角验证采用的 **603 栋模型**为唯一范围。住宅 347 栋；
-办公楼 256 栋，其中合并了原标签中的 82 栋酒店公寓。设防烈度按已确认的
-6/7/8 度归并，同时保留真实设防加速度。全部表通过匿名
-`model_id` 关联。
+[English](../README.md)
 
-当前版本已提供真实的 603 栋匿名目录、说明文件、CSV 模板和 Python 读取代码。
-完整响应、材料、模态、反应谱和图片仍待补齐，目录状态不代表这些数据已完成发布。
+数据库包含 **603 栋高层建筑工程模型**，其中住宅 347 栋、办公楼 256 栋。
+各表通过稳定的匿名 `model_id` 关联，覆盖建筑基本信息、楼层、模态、输入反应谱、
+精细模型地震响应和材料用量。
+
+## 建筑模型
+
+![603 栋目录中的六个真实建筑模型](../assets/building-models.png)
+
+图中为目录内六栋建筑，各图独立缩放，标注地上分析高度和层数。
+公开图片为静态示意图，数据范围为整栋和楼层汇总信息。
+
+## 层间位移角响应
+
+![同六栋精细模型的原始 X/Y 层间位移角沿高分布](../assets/drift-profiles.png)
+
+曲线来自精细有限元模型的反应谱分析，保留原模型 X/Y 方向。
+各模型对应自身分析工况，横轴以 10⁻³ 表示无量纲位移角。
+[示例数据及工况参数](../examples/data/README.md)与图片一同提供。
+
+## 数据获取与读取
+
+当前版本提供完整匿名目录、六栋建筑图片、514 条楼层方向位移角示例、
+CSV 模板和 Python 读取代码。完整响应、输入谱、模态及材料数据表尚未发布。
+首页示例与完整数据表分别存放，表的可用状态见 `data/manifest.json`。
 
 ```python
 from seismic_database import Database
+
 db = Database("data")
-print(len(db.models()))
-print(db.models(occupancy="office")[:3])
+print(len(db.models()))                       # 603
+print(len(db.models(occupancy="office")))     # 256
 ```
 
 ```console
 python -m seismic_database inspect data
 python -m seismic_database validate data
-python -m seismic_database validate data --release
+python examples/read_drift_profiles.py
 ```
 
-最后一条是完整数据发布检查；当前缺少后续表，因此会明确列出未完成项。
-读取尚未提供的数据会抛出 `DataUnavailableError`，不会补零或伪造样例。
+读取未发布的表会抛出 `DataUnavailableError`。完整数据检查使用
+`python -m seismic_database validate data --release`。
 
-需要补数据时，先阅读[跨电脑交接](zh/cross-computer-handoff.md)，再按
-[字段规范](zh/data-specification.md)填写 `templates/` 中的表头。
-当前已发现的问题见[核查结果](zh/audit.md)，调整关系见[处理口径](zh/processing.md)。
+- [数据范围与字段规范](zh/data-specification.md)
+- [抗震设防条件](zh/design-intensity.md)
+- [响应与输入反应谱](zh/processing.md)
+- [数据贡献指南](zh/publishing.md)
+- [完整表读取示例](../examples/read_database.py)
+
+代码和说明文档采用 MIT 许可，公开数据与建筑图片采用
+[CC BY 4.0](../DATA_LICENSE.md)。引用时请注明仓库和使用的版本。

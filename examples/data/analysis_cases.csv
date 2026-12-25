@@ -1,0 +1,7 @@
+model_id,case_id,damping_ratio,alpha_max,characteristic_period_s,period_reduction_factor
+TB0029,RS1,0.05,0.04,0.35,0.9
+TB0095,RS1,0.05,0.08,0.35,0.9
+TB0527,RS1,0.05,0.23,0.35,0.9
+TB0378,RS1,0.05,0.08,0.35,0.9
+TB0420,RS1,0.05,0.28,0.35,0.9
+TB0457,RS1,0.05,0.08,0.35,0.85

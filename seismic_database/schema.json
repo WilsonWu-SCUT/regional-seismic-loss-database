@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.1.0",
+  "schema_version": "0.2.0",
   "tables": {
     "models": {
       "file": "models.csv",
@@ -24,8 +24,7 @@
         "fortification_intensity": "int",
         "design_acceleration_g": "float",
         "basic_wind_pressure_kpa": "float",
-        "period_reduction_factor": "float",
-        "period_reduction_method": "str"
+        "period_reduction_factor": "float"
       },
       "key": [
         "model_id"
@@ -39,8 +38,7 @@
         "height_m": "float?",
         "elevation_m": "float?",
         "area_m2": "float?",
-        "mass_t": "float?",
-        "is_validation_selected": "bool"
+        "mass_t": "float?"
       },
       "key": [
         "model_id",
@@ -99,16 +97,15 @@
         "model_id": "str",
         "storey": "int",
         "case_id": "str",
+        "response_source": "str",
         "direction": "str",
         "quantity": "str",
         "acceleration_kind": "str?",
         "unit": "str",
         "value_raw": "float?",
         "spectrum_factor": "float?",
-        "normalization_factor": "float?",
         "shear_weight_factor_recorded": "float?",
         "shear_weight_factor_applied": "float?",
-        "comparison_factor": "float?",
         "value_published": "float?",
         "adjustment_status": "str"
       },
@@ -176,5 +173,6 @@
     "translation_1_second",
     "translation_2_second",
     "torsion_1"
-  ]
+  ],
+  "response_source": "refined_finite_element"
 }
