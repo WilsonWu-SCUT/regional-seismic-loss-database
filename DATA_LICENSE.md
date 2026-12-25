@@ -1,8 +1,9 @@
 # Data license
 
-The anonymized catalog in `data/models.csv`, the numerical examples in
-`examples/data/*.csv`, and the building illustrations in `examples/data/images/`
-and `assets/` are licensed under
+The anonymized numerical tables in `data/*.csv`, the browser data in
+`web/data/*.json` and `web/data/models/*.json`, the numerical examples in
+`examples/data/*.csv`, and the building illustrations in `data/images/`,
+`examples/data/images/` and `assets/` are licensed under
 [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/).
 Please cite this repository and identify the release or commit used.
 

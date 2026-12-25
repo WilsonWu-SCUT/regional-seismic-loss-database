@@ -1,24 +1,24 @@
 {
-  "schema_version": "0.5.0",
-  "version": "0.5.0",
+  "schema_version": "0.6.0",
+  "version": "0.6.0",
   "date": "2026-12-26",
-  "status": "catalog_with_illustrations",
-  "expected_model_count": 603,
+  "status": "catalog_materials_and_explorer",
+  "expected_model_count": 602,
   "occupancy_counts": {
-    "residential": 347,
+    "residential": 346,
     "office": 256
   },
   "tables": {
     "models": "published",
-    "building_properties": "pending",
-    "floors": "pending",
-    "modes": "pending",
-    "analysis_cases": "pending",
-    "spectra": "pending",
-    "responses": "pending",
-    "materials_floor": "pending",
-    "materials_building": "pending",
-    "images": "pending"
+    "building_properties": "published",
+    "floors": "published",
+    "modes": "published",
+    "analysis_cases": "published",
+    "spectra": "published",
+    "responses": "published",
+    "materials_floor": "published",
+    "materials_building": "published",
+    "images": "published"
   },
   "missing_values": "blank; zero means a verified numerical zero",
   "response_coordinates": "original_XY",
@@ -42,5 +42,40 @@
     "modal_record_count": 6,
     "modal_data": "../examples/data/modes.csv"
   },
-  "value_convention": "database_reference_values"
+  "value_convention": "database_reference_values",
+  "material_quantities": {
+    "building_count": 602,
+    "storey_count": 23458,
+    "quantity_source": "estimated",
+    "definition": "../docs/zh/material-quantities.md"
+  },
+  "available_response_quantities": [
+    "idr",
+    "acceleration"
+  ],
+  "pending_response_quantities": [
+    "displacement",
+    "story_shear"
+  ],
+  "acceleration_definition": "equivalent_inertia",
+  "table_counts": {
+    "building_properties": 602,
+    "floors": 23458,
+    "modes": 3010,
+    "analysis_cases": 602,
+    "spectra": 153444,
+    "responses": 93832,
+    "images": 602,
+    "materials_building": 602,
+    "materials_floor": 23458
+  },
+  "explorer": {
+    "source": "../web/index.html",
+    "model_count": 602,
+    "image_count": 602,
+    "responses": [
+      "idr",
+      "equivalent_inertia_acceleration"
+    ]
+  }
 }

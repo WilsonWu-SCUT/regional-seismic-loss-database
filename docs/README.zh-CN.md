@@ -2,13 +2,19 @@
 
 [English](../README.md)
 
-数据库包含 **603 栋高层建筑工程模型**，其中住宅 347 栋、办公楼 256 栋。
+[**打开建筑数据库网页**](https://regional-seismic-loss-building-explorer.edisonchenzy.chatgpt.site/web/)
+
+可按建筑编号和功能选择模型，浏览 PNG、材料、模态、反应谱及响应，并下载数据。
+
+![数据库网页快照](../assets/explorer-snapshot.jpg)
+
+数据库包含 **602 栋高层建筑工程模型**，其中住宅 346 栋、办公楼 256 栋。
 数据库提供统一的参考参数与响应值。各表通过稳定的匿名 `model_id` 关联，覆盖建筑基本信息、楼层、模态、输入反应谱、
 精细模型地震响应和材料用量。
 
 ## 建筑模型
 
-![603 栋目录中的六个真实建筑模型](../assets/building-models.png)
+![602 栋目录中的六个真实建筑模型](../assets/building-models.png)
 
 图中为目录内六栋建筑，各图独立缩放，标注地上分析高度和层数。
 公开图片为静态示意图，数据范围为整栋和楼层汇总信息。
@@ -24,15 +30,15 @@
 
 ## 数据获取与读取
 
-当前版本提供完整匿名目录、六栋建筑图片、514 条楼层方向位移角示例、六条一阶平动模态记录、
-CSV 模板和 Python 读取代码。完整响应、输入谱、模态及材料数据表尚未发布。
-首页示例与完整数据表分别存放，表的可用状态见 `data/manifest.json`。
+当前版本提供 602 栋建筑的基本参数、PNG、整栋与逐层材料用量、3,010 条模态记录、
+输入谱，以及 X/Y 位移角和等效惯性加速度。楼层与材料数据覆盖 23,458 层。
+水平位移与楼层剪力尚未发布；可用范围见 `data/manifest.json`。
 
 ```python
 from seismic_database import Database
 
 db = Database("data")
-print(len(db.models()))                       # 603
+print(len(db.models()))                       # 602
 print(len(db.models(occupancy="office")))     # 256
 ```
 
@@ -53,3 +59,5 @@ python examples/read_drift_profiles.py
 
 代码和说明文档采用 MIT 许可，公开数据与建筑图片采用
 [CC BY 4.0](../DATA_LICENSE.md)。引用时请注明仓库和使用的版本。
+
+材料用量定义和读取示例见[材料用量与强度指标](zh/material-quantities.md)。

@@ -224,7 +224,7 @@ class Database:
             allowed_intensities = self.manifest.get('seismic_design_intensities', (6,7,8,9))
             if r['fortification_intensity'] not in allowed_intensities:
                 errors.append('building_properties: intensity is outside the dataset range')
-            if any(r[k] <= 0 for k in ('total_floor_area_m2', 'total_mass_t', 'mean_storey_height_m', 'basic_wind_pressure_kpa')):
+            if any(r[k] is not None and r[k] <= 0 for k in ('total_floor_area_m2', 'total_mass_t', 'mean_storey_height_m', 'basic_wind_pressure_kpa')):
                 errors.append('building_properties: nonpositive area, mass, height or wind pressure')
             accelerations = {6:(.05,), 7:(.10,.15), 8:(.20,.30), 9:(.40,)}
             if not any(math.isclose(r['design_acceleration_g'], v, abs_tol=1e-8)
@@ -298,7 +298,7 @@ class Database:
                 errors.append('analysis_cases: spectrum damping differs from case damping')
             if not 0 < c['damping_ratio'] < 1:
                 errors.append('analysis_cases: invalid damping')
-            if c['level'] not in ('frequent_earthquake','design_basis','medium_earthquake','maximum_considered'):
+            if c['level'] not in ('frequent_earthquake','design_basis','medium_earthquake','maximum_considered','specified_spectrum'):
                 errors.append('analysis_cases: unknown demand-level label')
             if c['spectrum_scale_factor'] <= 0:
                 errors.append('analysis_cases: spectrum scale factor must be positive')
@@ -362,8 +362,15 @@ class Database:
             composition = 'low' if fraction < .1 else 'intermediate' if fraction < .5 else 'high'
             if r['steel_composition_class'] != composition:
                 errors.append('materials_building: incorrect building-level steel class')
-            derived = (concrete/r['above_ground_area_m2'], combined/concrete if composition == 'low' else rebar/concrete,
-                       0. if composition == 'low' else steel/r['above_ground_area_m2'])
+            if not math.isclose(r['structural_steel_fraction'],fraction,rel_tol=1e-6,abs_tol=1e-9):
+                errors.append('materials_building: inconsistent structural steel fraction')
+            model_class = r['material_model_class']
+            if model_class not in ('low','intermediate','high'):
+                errors.append('materials_building: unknown material model class')
+            if models[r['model_id']]['occupancy'] == 'residential' and model_class != 'low':
+                errors.append('materials_building: residential material model class must be low')
+            derived = (concrete/r['above_ground_area_m2'], combined/concrete if model_class == 'low' else rebar/concrete,
+                       0. if model_class == 'low' else steel/r['above_ground_area_m2'])
             for key, value in zip(('yc_m3_m2','yr_kg_m3','ys_kg_m2'),derived):
                 if r[key] is None or not math.isclose(r[key],value,rel_tol=1e-5,abs_tol=1e-8):
                     errors.append(f'materials_building: inconsistent {key}')

@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.5.0",
+  "schema_version": "0.6.0",
   "tables": {
     "models": {
       "file": "models.csv",
@@ -18,12 +18,12 @@
       "fields": {
         "model_id": "str",
         "structure_system": "str",
-        "total_floor_area_m2": "float",
-        "total_mass_t": "float",
+        "total_floor_area_m2": "float?",
+        "total_mass_t": "float?",
         "mean_storey_height_m": "float",
         "fortification_intensity": "int",
         "design_acceleration_g": "float",
-        "basic_wind_pressure_kpa": "float"
+        "basic_wind_pressure_kpa": "float?"
       },
       "key": [
         "model_id"
@@ -75,7 +75,10 @@
         "spectrum_id": "str",
         "level": "str",
         "damping_ratio": "float",
-        "spectrum_scale_factor": "float"
+        "spectrum_scale_factor": "float",
+        "alpha_max": "float?",
+        "characteristic_period_s": "float?",
+        "spectrum_family": "str?"
       },
       "key": [
         "model_id",
@@ -145,7 +148,9 @@
         "steel_composition_class": "str",
         "yc_m3_m2": "float?",
         "yr_kg_m3": "float?",
-        "ys_kg_m2": "float?"
+        "ys_kg_m2": "float?",
+        "material_model_class": "str",
+        "structural_steel_fraction": "float"
       },
       "key": [
         "model_id"

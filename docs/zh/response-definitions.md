@@ -41,6 +41,11 @@ response_period_reduction_factor = response_spectrum_period_s / period_s
 
 `spectral_acceleration()` 在所给离散点间作线性插值，不作范围外推。
 
+当前 RS1 工况由逐栋输入谱定义，`level=specified_spectrum`。
+`alpha_max` 是谱平台系数，`characteristic_period_s` 为特征周期，
+`spectrum_family` 标识谱型。各栋的谱参数分别提供，不代表共同地震水准。
+当前响应表提供位移角和等效惯性加速度；水平位移与楼层剪力尚未发布。
+
 ## 楼层剪力与剪重比
 
 楼层剪力记录包含：

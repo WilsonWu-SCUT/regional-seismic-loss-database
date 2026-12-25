@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="逐栋浏览602栋高层建筑的模型图片、基本信息、材料用量、模态、输入反应谱与精细模型地震响应。">
+  <title>高层建筑地震数据库 · Building Explorer</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="./"><svg viewBox="0 0 32 34" aria-hidden="true"><path d="M4 31V12l11-8v27M15 9l13 5v17M4 20h24M4 26h24M10 10v21M21 13v18"/></svg><span>高层建筑地震数据库<small>REGIONAL SEISMIC LOSS DATABASE</small></span></a><nav><span class="version">DATA v0.6.0</span><a href="https://github.com/WilsonWu-SCUT/regional-seismic-loss-database" target="_blank" rel="noopener">GitHub 数据与代码</a></nav></header>
+  <div class="layout">
+    <aside class="sidebar" aria-label="建筑目录"><div class="catalog-heading"><span class="eyebrow">BUILDING CATALOG</span><h2>建筑目录 <span>602</span></h2><p>住宅 346 栋 · 办公楼 256 栋</p></div>
+      <label class="search-label" for="search">搜索建筑编号</label><input id="search" type="search" placeholder="如 TB0527" autocomplete="off">
+      <label class="search-label" for="occupancy">建筑功能</label><select id="occupancy"><option value="all">全部建筑</option><option value="residential">住宅</option><option value="office">办公楼</option></select>
+      <div class="list-meta"><span id="result-count">正在读取目录</span><span>高度 / 层数</span></div><div id="building-list" class="building-list" aria-label="选择建筑"></div>
+      <div class="sidebar-footer"><b>602</b> 栋建筑 <span>·</span> <b>23,458</b> 个楼层<br>公开数据以建筑与楼层为单位。</div>
+    </aside>
+    <main id="main"><div id="loading" role="status">正在读取建筑数据…</div><div id="content" hidden>
+      <div class="page-title"><div><div class="eyebrow">BUILDING EXPLORER / 建筑档案</div><h1><span id="model-id"></span><span id="occupancy-badge" class="badge"></span></h1><p id="model-subtitle"></p></div><button id="download-model" class="button primary" type="button">下载本栋数据</button></div>
+      <div class="tabs" role="tablist" aria-label="数据页面"><button role="tab" data-page="overview" id="tab-overview" aria-controls="panel-overview">概览</button><button role="tab" data-page="materials" id="tab-materials" aria-controls="panel-materials">材料用量</button><button role="tab" data-page="spectrum" id="tab-spectrum" aria-controls="panel-spectrum">输入反应谱</button><button role="tab" data-page="responses" id="tab-responses" aria-controls="panel-responses">楼层响应</button><button role="tab" data-page="modes" id="tab-modes" aria-controls="panel-modes">模态数据</button></div>
+      <section id="panel-overview" class="page-panel" role="tabpanel" aria-labelledby="tab-overview">
+        <div class="overview-grid"><article class="card model-card"><div class="card-heading"><div><span class="eyebrow">STRUCTURAL MODEL</span><h2>建筑模型</h2></div><span class="quiet-label">轴测视图</span></div><img id="building-image" alt="" width="700" height="720"><div class="model-legend"><span><i class="beam"></i>梁</span><span><i class="column"></i>柱</span><span><i class="wall"></i>墙</span><span><i class="coupling"></i>连梁</span><span><i class="brace"></i>斜撑</span></div><p class="caption">静态结构示意图，各栋独立缩放。</p></article>
+          <article class="card overview-response"><div class="card-heading"><div><span class="eyebrow">REFINED MODEL RESPONSE</span><h2>层间位移角沿高分布</h2></div><div class="legend"><span class="x">X 方向</span><span class="y">Y 方向</span></div></div><div id="overview-chart" class="chart"></div><p class="caption">原模型 X/Y 方向 · 位移角以百分数显示 · 保留全部分析楼层</p></article></div>
+        <div class="facts-grid" id="overview-facts"></div>
+        <article class="card"><div class="card-heading"><div><span class="eyebrow">MATERIAL INVENTORY</span><h2>整栋材料参考用量</h2></div><button class="text-button" data-go="materials">查看逐层数据</button></div><div id="overview-materials" class="material-metrics"></div></article>
+      </section>
+      <section id="panel-materials" class="page-panel" role="tabpanel" aria-labelledby="tab-materials" hidden><article class="card"><div class="card-heading"><div><span class="eyebrow">BUILDING TOTALS</span><h2>整栋材料用量</h2></div><button class="button" id="download-materials" type="button">下载材料 CSV</button></div><div id="material-totals" class="material-metrics"></div><div id="material-indices" class="facts-grid inner-facts"></div><p class="caption">材料模型分组用于定义 YR、YS；型钢质量占比由当前钢筋与型钢用量计算，两项分别提供。材料参考用量的统计范围为地上分析楼层。</p></article><article class="card"><div class="card-heading"><div><span class="eyebrow">STOREY INVENTORY</span><h2>逐层材料用量</h2></div><span class="quiet-label" id="material-floor-count"></span></div><div class="table-scroll" id="material-table"></div></article></section>
+      <section id="panel-spectrum" class="page-panel" role="tabpanel" aria-labelledby="tab-spectrum" hidden><article class="card"><div class="card-heading"><div><span class="eyebrow">INPUT RESPONSE SPECTRUM</span><h2>输入反应谱</h2></div><button class="button" id="download-spectrum" type="button">下载谱数据</button></div><div id="spectrum-facts" class="facts-grid inner-facts"></div><div id="spectrum-chart" class="chart wide-chart"></div><p class="caption">横轴为查谱周期，纵轴为谱加速度。模态查谱周期及周期折减系数见“模态数据”。该曲线对应本栋 RS1 工况。</p></article></section>
+      <section id="panel-responses" class="page-panel" role="tabpanel" aria-labelledby="tab-responses" hidden><article class="card"><div class="card-heading"><div><span class="eyebrow">STOREY RESPONSE</span><h2>精细模型楼层响应</h2></div><button class="button" id="download-responses" type="button">下载响应 CSV</button></div><div class="controls"><label for="quantity">响应量<select id="quantity"><option value="idr">层间位移角 IDR（%）</option><option value="acceleration">等效惯性加速度（m/s²）</option></select></label><label for="direction">显示方向<select id="direction"><option value="both">X 与 Y</option><option value="x">仅 X</option><option value="y">仅 Y</option></select></label><div class="legend"><span class="x">X 方向</span><span class="y">Y 方向</span></div></div><div id="response-chart" class="chart wide-chart"></div><p class="caption">加速度定义为楼层惯性力 / 楼层质量，区别于绝对峰值楼层加速度。缺失值显示为空，并在曲线上断开。水平位移和楼层剪力尚未发布。</p></article><article class="card"><div class="card-heading"><h2>楼层响应数值</h2><span class="quiet-label">RS1 · 原模型 X/Y</span></div><div class="table-scroll" id="response-table"></div></article></section>
+      <section id="panel-modes" class="page-panel" role="tabpanel" aria-labelledby="tab-modes" hidden><article class="card"><div class="card-heading"><div><span class="eyebrow">MODAL PROPERTIES</span><h2>模态周期与质量参与系数</h2></div></div><div class="table-scroll" id="mode-table"></div><p class="caption">质量参与系数在页面中以百分数显示，CSV 使用 0–1 比例。方向角相对于原模型 X 轴。</p></article><article class="card definition"><h2>周期折减系数的定义</h2><p>参考周期折减系数 = 参考查谱周期 / 同一模态的未折减动力周期。</p><p>响应计算周期折减系数 = 响应工况查谱周期 / 同一模态的未折减动力周期。取值为 1 时，查谱周期等于未折减动力周期。</p><div class="table-scroll" id="period-table"></div></article></section>
+      <footer class="page-footer"><span>Regional Seismic Loss Database · v0.6.0</span><a href="https://github.com/WilsonWu-SCUT/regional-seismic-loss-database/blob/main/docs/zh/data-specification.md" target="_blank" rel="noopener">字段定义与数据许可</a></footer>
+    </div></main>
+  </div>
+  <div id="tooltip" class="tooltip" hidden></div>
+</body></html>

@@ -1,6 +1,6 @@
 # Building and drift illustrations
 
-These six buildings are part of the 603-building catalog in `data/models.csv`.
+These six buildings are part of the 602-building catalog in `data/models.csv`.
 The CSV files contain 514 X/Y storey-direction drift records from their
 refined finite-element response-spectrum analyses. They form an illustration
 subset, separate from the complete response tables.
@@ -33,7 +33,7 @@ reference and response-analysis spectrum periods, and their period reduction fac
 
 The record also gives the mode index, original X/Y effective mass participation
 fractions and modal direction angle in degrees. The illustration subset includes
-only the first-translational role; it is separate from the five-role full modal table.
+only the first-translational role; the five-role full modal table is available in `../../data/modes.csv`.
 
 Each model has its own analysis conditions; these curves do not represent a
 common earthquake demand level across buildings. Full input-spectrum ordinates

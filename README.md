@@ -2,10 +2,16 @@
 
 [中文说明](docs/README.zh-CN.md)
 
-A curated reference dataset of **603 tall-building engineering models**: 347 residential buildings
+A curated reference dataset of **602 tall-building engineering models**: 346 residential buildings
 and 256 office buildings, including apartments. Anonymous building identifiers
 connect building properties, storeys, modal properties, input spectra, seismic
 responses and material quantities.
+
+[**Open the Building Explorer**](https://regional-seismic-loss-building-explorer.edisonchenzy.chatgpt.site/web/) · [中文字段说明](docs/zh/data-specification.md)
+
+Browse buildings, material inventories, input spectra, modes and refined-model responses.
+
+![Building Explorer snapshot](assets/explorer-snapshot.jpg)
 
 ## Buildings at a glance
 
@@ -29,18 +35,19 @@ figure, together with a [plotting example](examples/plot_drift_profiles.py).
 
 ## Available data
 
-Version 0.5.0 includes the **complete anonymous catalog**, six building
-illustrations, 514 example storey-direction drift values, six first-translational modal records, CSV templates and a
-Python reader. The complete response, input-spectrum, modal and material tables
-are not yet released. The illustration subset is separate from those full tables.
+Version 0.6.0 provides **602 building records and PNGs**, 23,458 storeys and storey
+material records, 602 building material inventories, 3,010 modal records,
+602 input-spectrum cases and 93,832 X/Y drift and equivalent-inertia acceleration
+record positions. Missing response values remain blank. Horizontal displacement
+and storey shear are not yet released. The six-building illustration subset remains available.
 
 | Catalog attribute | Count |
 |---|---:|
-| Buildings | 603 |
-| Residential | 347 |
+| Buildings | 602 |
+| Residential | 346 |
 | Office, including apartments | 256 |
 | Analysis height at or below 150 m | 364 |
-| Analysis height above 150 m | 239 |
+| Analysis height above 150 m | 238 |
 
 Height is measured above the analysis base; storeys refer to the same range.
 
@@ -53,7 +60,7 @@ Run from the repository directory:
 from seismic_database import Database
 
 db = Database("data")
-print(len(db.models()))                       # 603
+print(len(db.models()))                       # 602
 print(len(db.models(occupancy="office")))     # 256
 print(db.read("models")[0])
 ```
@@ -96,3 +103,11 @@ reader returns the recorded value without additional scaling.
 
 Code and documentation: MIT. Published data and building illustrations:
 [CC BY 4.0](DATA_LICENSE.md). Please cite the repository and the exact version used.
+
+## Material inventories
+
+[Building totals](data/materials_building.csv) and [storey quantities](data/materials_floor.csv)
+provide concrete in m³, reinforcement and structural steel in kg.
+[Definitions](docs/zh/material-quantities.md) distinguish the material model class from
+the current structural-steel mass fraction. Readers return the stored values directly.
+See [the material reading example](examples/read_materials.py).

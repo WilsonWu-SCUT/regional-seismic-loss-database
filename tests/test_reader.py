@@ -69,7 +69,7 @@ class ReaderTests(unittest.TestCase):
         self.write('materials_floor',[dict(model_id='TB0001',storey=1,concrete_m3=30,
                                           reinforcement_kg=3000,structural_steel_kg=100,quantity_source='design_aggregate')])
         self.write('materials_building',[dict(model_id='TB0001',concrete_m3=30,reinforcement_kg=3000,
-            structural_steel_kg=100,above_ground_area_m2=100,steel_composition_class='low',
+            structural_steel_kg=100,above_ground_area_m2=100,steel_composition_class='low',material_model_class='low',structural_steel_fraction=100/3100,
             yc_m3_m2=.3,yr_kg_m3=3100/30,ys_kg_m2=0)])
         def chunk(kind,payload):
             return struct.pack('>I',len(payload))+kind+payload+struct.pack('>I',zlib.crc32(kind+payload)&0xffffffff)
@@ -80,8 +80,8 @@ class ReaderTests(unittest.TestCase):
 
     def test_real_catalog_has_exact_cohort_and_two_occupancies(self):
         db = Database(ROOT/'data')
-        self.assertEqual(len(db.models()),603)
-        self.assertEqual(len(db.models(occupancy='residential')),347)
+        self.assertEqual(len(db.models()),602)
+        self.assertEqual(len(db.models(occupancy='residential')),346)
         self.assertEqual(len(db.models(occupancy='office')),256)
         self.assertTrue(db.validate()['ok'])
 
@@ -308,6 +308,28 @@ class ReaderTests(unittest.TestCase):
         self.assertAlmostEqual(row['yr_kg_m3'],3100/30)
         self.assertEqual(row['ys_kg_m2'],0)
         self.assertTrue(self.db().validate()['ok'])
+
+    def test_material_model_class_and_current_mass_fraction_are_independent(self):
+        self.full_fixture()
+        rows = self.db().read('materials_building')
+        rows[0].update(material_model_class='intermediate',yr_kg_m3=3000/30,ys_kg_m2=100/100)
+        self.write('materials_building',rows)
+        self.assertEqual(rows[0]['steel_composition_class'],'low')
+        self.assertTrue(self.db().validate()['ok'])
+
+    def test_inconsistent_structural_steel_fraction_is_rejected(self):
+        self.full_fixture()
+        rows = self.db().read('materials_building')
+        rows[0]['structural_steel_fraction'] = .2
+        self.write('materials_building',rows)
+        self.assertIn('materials_building: inconsistent structural steel fraction',self.db().validate()['errors'])
+
+    def test_unknown_material_model_class_is_rejected(self):
+        self.full_fixture()
+        rows = self.db().read('materials_building')
+        rows[0]['material_model_class'] = 'unknown'
+        self.write('materials_building',rows)
+        self.assertIn('materials_building: unknown material model class',self.db().validate()['errors'])
 
     def test_modal_mass_percentage_is_not_accepted_as_fraction(self):
         self.full_fixture()
