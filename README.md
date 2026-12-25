@@ -7,12 +7,16 @@ and 256 office buildings, including apartments. Anonymous building identifiers
 connect building properties, storeys, modal properties, input spectra, seismic
 responses and material quantities.
 
+## Building Explorer
+
 [**Open the Building Explorer**](https://regional-seismic-loss-building-explorer.edisonchenzy.chatgpt.site/web/) · [中文字段说明](docs/zh/data-specification.md)
 
 Browse buildings, material inventories, input spectra, modes and refined-model responses.
 The explorer opens in English by default; use the language button to switch to Chinese.
 
-![Building Explorer snapshot](assets/explorer-snapshot.jpg)
+[![Building Explorer web preview](assets/building-explorer-preview-en.jpg)](https://regional-seismic-loss-building-explorer.edisonchenzy.chatgpt.site/web/)
+
+[Open preview image](assets/building-explorer-preview-en.jpg) · [Launch the interactive explorer](https://regional-seismic-loss-building-explorer.edisonchenzy.chatgpt.site/web/)
 
 ## Buildings at a glance
 
