@@ -10,6 +10,7 @@ responses and material quantities.
 [**Open the Building Explorer**](https://regional-seismic-loss-building-explorer.edisonchenzy.chatgpt.site/web/) · [中文字段说明](docs/zh/data-specification.md)
 
 Browse buildings, material inventories, input spectra, modes and refined-model responses.
+The explorer opens in English by default; use the language button to switch to Chinese.
 
 ![Building Explorer snapshot](assets/explorer-snapshot.jpg)
 
