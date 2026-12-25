@@ -149,16 +149,19 @@ class Database:
                  if r['model_id'] == model_id and r['case_id'] == case_id]
         if not cases:
             raise DataError('Unknown analysis case for this model')
-        factor = cases[0]['response_period_reduction_factor']
+        modes = [r for r in self.read('modes')
+                 if r['model_id'] == model_id and r['case_id'] == case_id and r['mode_role'] == mode_role]
+        if not modes:
+            raise DataUnavailableError('Modal properties are unavailable for this model and case')
+        mode = modes[0]
+        factor = mode['response_period_reduction_factor']
         if not 0 < factor <= 1:
             raise DataError('Response period reduction factor must be in (0,1]')
-        modes = [r for r in self.read('modes')
-                 if r['model_id'] == model_id and r['mode_role'] == mode_role]
-        if not modes:
-            raise DataUnavailableError('Modal properties are unavailable for this model')
-        if modes[0]['period_s'] <= 0:
-            raise DataError('Modal period must be positive')
-        return modes[0]['period_s'] * factor
+        if mode['period_s'] <= 0 or mode['response_spectrum_period_s'] <= 0:
+            raise DataError('Modal periods must be positive')
+        if not math.isclose(mode['response_spectrum_period_s'],mode['period_s']*factor,rel_tol=1e-6,abs_tol=1e-9):
+            raise DataError('Response spectrum period and period reduction factor are inconsistent')
+        return mode['response_spectrum_period_s']
 
     def spectral_acceleration(self, spectrum_id, period_s):
         """Linearly interpolate supplied ordinates in m/s²; do not extrapolate."""
@@ -221,8 +224,6 @@ class Database:
             allowed_intensities = self.manifest.get('seismic_design_intensities', (6,7,8,9))
             if r['fortification_intensity'] not in allowed_intensities:
                 errors.append('building_properties: intensity is outside the dataset range')
-            if not 0 < r['period_reduction_factor'] < 1:
-                errors.append('building_properties: period reduction must be between 0 and 1, exclusive')
             if any(r[k] <= 0 for k in ('total_floor_area_m2', 'total_mass_t', 'mean_storey_height_m', 'basic_wind_pressure_kpa')):
                 errors.append('building_properties: nonpositive area, mass, height or wind pressure')
             accelerations = {6:(.05,), 7:(.10,.15), 8:(.20,.30), 9:(.40,)}
@@ -253,10 +254,11 @@ class Database:
                 if len(rows) == model['storeys'] and not math.isclose(total, model['height_m'], rel_tol=1e-4, abs_tol=.001):
                     errors.append('floors: total height differs from model height')
 
+        cases = {(r['model_id'],r['case_id']):r for r in tables.get('analysis_cases', [])}
         roles = set(self.schema['mode_roles'])
         modal_roles = defaultdict(set)
         for r in tables.get('modes', []):
-            modal_roles[r['model_id']].add(r['mode_role'])
+            modal_roles[(r['model_id'],r['case_id'])].add(r['mode_role'])
             if r['mode_role'] not in roles or r['period_s'] <= 0:
                 errors.append('modes: invalid modal role or period')
             if r['associated_direction'] not in (None, 'X', 'Y'):
@@ -265,21 +267,29 @@ class Database:
                 errors.append('modes: mass participation must be a fraction')
             if r['direction_angle_deg'] is not None and not 0 <= r['direction_angle_deg'] < 360:
                 errors.append('modes: invalid direction angle')
-            prop = properties.get(r['model_id'])
-            if prop and r['period_spectrum_s'] is not None and not math.isclose(
-                    r['period_spectrum_s'], r['period_s']*prop['period_reduction_factor'], rel_tol=1e-6, abs_tol=1e-9):
-                errors.append('modes: spectrum period differs from the period reduction factor')
+            if 'analysis_cases' in tables and (r['model_id'],r['case_id']) not in cases:
+                errors.append('modes: unknown analysis case')
+            if not 0 < r['period_reduction_factor'] < 1:
+                errors.append('modes: reference period reduction factor must be in (0,1)')
+            if not 0 < r['response_period_reduction_factor'] <= 1:
+                errors.append('modes: response period reduction factor must be in (0,1]')
+            for period, factor, label in (
+                    ('reference_spectrum_period_s','period_reduction_factor','reference'),
+                    ('response_spectrum_period_s','response_period_reduction_factor','response')):
+                if r[period] <= 0:
+                    errors.append('modes: spectrum periods must be positive')
+                if not math.isclose(r[period],r['period_s']*r[factor],rel_tol=1e-6,abs_tol=1e-9):
+                    errors.append(f'modes: {label} spectrum period and period reduction factor are inconsistent')
         if release:
-            for mid in models:
-                if modal_roles[mid] != roles:
-                    errors.append('modes: each model needs exactly the five specified roles')
+            for key in cases:
+                if modal_roles[key] != roles:
+                    errors.append('modes: each model and case needs exactly the five specified roles')
 
         spectra = defaultdict(list)
         for r in tables.get('spectra', []):
             spectra[r['spectrum_id']].append(r)
             if r['period_s'] < 0 or r['sa_m_s2'] < 0 or not 0 < r['damping_ratio'] < 1:
                 errors.append('spectra: invalid ordinate or damping')
-        cases = {(r['model_id'],r['case_id']):r for r in tables.get('analysis_cases', [])}
         for c in cases.values():
             points = spectra.get(c['spectrum_id'], [])
             if len(points) < 2:
@@ -290,8 +300,6 @@ class Database:
                 errors.append('analysis_cases: invalid damping')
             if c['level'] not in ('frequent_earthquake','design_basis','medium_earthquake','maximum_considered'):
                 errors.append('analysis_cases: unknown demand-level label')
-            if not 0 < c['response_period_reduction_factor'] <= 1:
-                errors.append('analysis_cases: response period reduction factor must be in (0,1]')
             if c['spectrum_scale_factor'] <= 0:
                 errors.append('analysis_cases: spectrum scale factor must be positive')
 

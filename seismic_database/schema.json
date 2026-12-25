@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.4.0",
+  "schema_version": "0.5.0",
   "tables": {
     "models": {
       "file": "models.csv",
@@ -23,8 +23,7 @@
         "mean_storey_height_m": "float",
         "fortification_intensity": "int",
         "design_acceleration_g": "float",
-        "basic_wind_pressure_kpa": "float",
-        "period_reduction_factor": "float"
+        "basic_wind_pressure_kpa": "float"
       },
       "key": [
         "model_id"
@@ -49,10 +48,14 @@
       "file": "modes.csv",
       "fields": {
         "model_id": "str",
+        "case_id": "str",
         "mode_role": "str",
         "mode_index": "int",
         "period_s": "float",
-        "period_spectrum_s": "float?",
+        "period_reduction_factor": "float",
+        "reference_spectrum_period_s": "float",
+        "response_period_reduction_factor": "float",
+        "response_spectrum_period_s": "float",
         "associated_direction": "str?",
         "mass_participation_x": "float?",
         "mass_participation_y": "float?",
@@ -60,6 +63,7 @@
       },
       "key": [
         "model_id",
+        "case_id",
         "mode_role"
       ]
     },
@@ -71,8 +75,7 @@
         "spectrum_id": "str",
         "level": "str",
         "damping_ratio": "float",
-        "spectrum_scale_factor": "float",
-        "response_period_reduction_factor": "float"
+        "spectrum_scale_factor": "float"
       },
       "key": [
         "model_id",
@@ -172,5 +175,17 @@
     "translation_2_second",
     "torsion_1"
   ],
-  "response_source": "refined_finite_element"
+  "response_source": "refined_finite_element",
+  "period_reduction_definitions": {
+    "period_reduction_factor": {
+      "numerator": "reference_spectrum_period_s",
+      "denominator": "period_s",
+      "range": "(0,1)"
+    },
+    "response_period_reduction_factor": {
+      "numerator": "response_spectrum_period_s",
+      "denominator": "period_s",
+      "range": "(0,1]"
+    }
+  }
 }

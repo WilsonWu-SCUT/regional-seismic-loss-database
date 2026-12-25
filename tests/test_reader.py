@@ -47,17 +47,17 @@ class ReaderTests(unittest.TestCase):
     def full_fixture(self):
         self.write('building_properties',[dict(model_id='TB0001',structure_system='shear_wall',
             total_floor_area_m2=100,total_mass_t=200,mean_storey_height_m=3,
-            fortification_intensity=7,design_acceleration_g=.1,basic_wind_pressure_kpa=.5,
-            period_reduction_factor=.9)])
+            fortification_intensity=7,design_acceleration_g=.1,basic_wind_pressure_kpa=.5)])
         self.write('floors',[dict(model_id='TB0001',storey=1,height_m=3,elevation_m=3,
                                  area_m2=100,mass_t=200)])
-        self.write('modes',[dict(model_id='TB0001',mode_role=role,mode_index=i+1,
-            period_s=1,period_spectrum_s=.9,associated_direction='X' if i%2 == 0 else 'Y',
+        self.write('modes',[dict(model_id='TB0001',case_id='CASE1',mode_role=role,mode_index=i+1,
+            period_s=1,period_reduction_factor=.9,reference_spectrum_period_s=.9,
+            response_period_reduction_factor=.9,response_spectrum_period_s=.9,associated_direction='X' if i%2 == 0 else 'Y',
             mass_participation_x=.3,mass_participation_y=.2,direction_angle_deg=0)
             for i,role in enumerate(SCHEMA['mode_roles'])])
         self.spectra()
         self.write('analysis_cases',[dict(model_id='TB0001',case_id='CASE1',spectrum_id='S1',
-                                          level='medium_earthquake',damping_ratio=.05,spectrum_scale_factor=2,response_period_reduction_factor=.9)])
+                                          level='medium_earthquake',damping_ratio=.05,spectrum_scale_factor=2)])
         responses = []
         for direction in ('X','Y'):
             for quantity,unit in SCHEMA['response_units'].items():
@@ -184,43 +184,94 @@ class ReaderTests(unittest.TestCase):
         self.write('building_properties',rows)
         self.assertIn('building_properties: intensity is outside the dataset range',self.db().validate()['errors'])
 
-    def test_period_factor_one_blocks_release(self):
+    def test_reference_period_reduction_factor_one_blocks_release(self):
         self.full_fixture()
-        rows = self.db().read('building_properties')
+        rows = self.db().read('modes')
         rows[0]['period_reduction_factor'] = 1
-        self.write('building_properties',rows)
+        rows[0]['reference_spectrum_period_s'] = rows[0]['period_s']
+        self.write('modes',rows)
         self.assertFalse(self.db().validate(release=True)['ok'])
 
-    def test_case_factor_one_is_valid_and_used_for_response_period(self):
+    def test_response_period_reduction_factor_one_is_valid(self):
         self.full_fixture()
-        cases = self.db().read('analysis_cases')
-        cases[0]['response_period_reduction_factor'] = 1
-        self.write('analysis_cases',cases)
+        modes = self.db().read('modes')
+        for mode in modes:
+            mode['response_period_reduction_factor'] = 1
+            mode['response_spectrum_period_s'] = mode['period_s']
+        self.write('modes',modes)
         db = self.db()
         self.assertEqual(db.validate(release=True)['errors'],[])
-        self.assertAlmostEqual(db.read('modes')[0]['period_spectrum_s'],.9)
+        self.assertAlmostEqual(db.read('modes')[0]['reference_spectrum_period_s'],.9)
         self.assertAlmostEqual(db.response_spectrum_period('TB0001','CASE1','translation_1'),1.)
 
     def test_case_factor_point_99_is_preserved(self):
         self.full_fixture()
-        cases = self.db().read('analysis_cases')
-        cases[0]['response_period_reduction_factor'] = .99
-        self.write('analysis_cases',cases)
+        modes = self.db().read('modes')
+        for mode in modes:
+            mode['response_period_reduction_factor'] = .99
+            mode['response_spectrum_period_s'] = mode['period_s']*.99
+        self.write('modes',modes)
         db = self.db()
         self.assertTrue(db.validate(release=True)['ok'])
         self.assertAlmostEqual(db.response_spectrum_period('TB0001','CASE1','translation_1'),.99)
 
-    def test_invalid_case_period_factor_is_rejected(self):
+    def test_invalid_response_period_reduction_factor_is_rejected(self):
         self.full_fixture()
         for factor in (0,-.1,1.01):
             with self.subTest(factor=factor):
-                cases = self.db().read('analysis_cases')
-                cases[0]['response_period_reduction_factor'] = factor
-                self.write('analysis_cases',cases)
+                modes = self.db().read('modes')
+                modes[0]['response_period_reduction_factor'] = factor
+                self.write('modes',modes)
                 db = self.db()
-                self.assertIn('analysis_cases: response period reduction factor must be in (0,1]',db.validate()['errors'])
+                self.assertIn('modes: response period reduction factor must be in (0,1]',db.validate()['errors'])
                 with self.assertRaises(DataError):
                     db.response_spectrum_period('TB0001','CASE1','translation_1')
+
+    def test_period_reduction_factors_have_explicit_numerators_and_denominator(self):
+        self.full_fixture()
+        modes = self.db().read('modes')
+        mode = modes[0]
+        mode.update(period_s=2,reference_spectrum_period_s=1.8,
+                    response_period_reduction_factor=1,response_spectrum_period_s=2)
+        self.write('modes',modes)
+        db = self.db()
+        self.assertTrue(db.validate(release=True)['ok'])
+        self.assertAlmostEqual(mode['reference_spectrum_period_s']/mode['period_s'],mode['period_reduction_factor'])
+        self.assertAlmostEqual(mode['response_spectrum_period_s']/mode['period_s'],mode['response_period_reduction_factor'])
+        self.assertAlmostEqual(db.response_spectrum_period('TB0001','CASE1',mode['mode_role']),2)
+
+    def test_same_modal_role_can_have_distinct_case_period_reduction_factors(self):
+        self.full_fixture()
+        cases = self.db().read('analysis_cases')
+        cases.append({**cases[0],'case_id':'CASE2'})
+        self.write('analysis_cases',cases)
+        modes = self.db().read('modes')
+        modes += [{**r,'case_id':'CASE2','response_period_reduction_factor':1,
+                   'response_spectrum_period_s':r['period_s']} for r in modes]
+        self.write('modes',modes)
+        responses = self.db().read('responses')
+        self.write('responses',responses+[{**r,'case_id':'CASE2'} for r in responses])
+        db = self.db()
+        self.assertTrue(db.validate(release=True)['ok'])
+        self.assertAlmostEqual(db.response_spectrum_period('TB0001','CASE1','translation_1'),.9)
+        self.assertAlmostEqual(db.response_spectrum_period('TB0001','CASE2','translation_1'),1)
+
+    def test_complete_modal_coverage_is_required_per_case(self):
+        self.full_fixture()
+        cases = self.db().read('analysis_cases')
+        self.write('analysis_cases',cases+[{**cases[0],'case_id':'CASE2'}])
+        modes = self.db().read('modes')
+        self.write('modes',modes+[{**r,'case_id':'CASE2'} for r in modes if r['mode_role']!='torsion_1'])
+        self.assertIn('modes: each model and case needs exactly the five specified roles',self.db().validate(release=True)['errors'])
+
+    def test_inconsistent_response_spectrum_period_is_rejected(self):
+        self.full_fixture()
+        modes = self.db().read('modes')
+        modes[0]['response_spectrum_period_s'] = .5
+        self.write('modes',modes)
+        self.assertIn('modes: response spectrum period and period reduction factor are inconsistent',self.db().validate()['errors'])
+        with self.assertRaises(DataError):
+            self.db().response_spectrum_period('TB0001','CASE1','translation_1')
 
     def test_response_reader_retains_the_roof_and_all_other_storeys(self):
         self.write('models',[dict(model_id='TB0001',occupancy='office',height_m=30,storeys=10)])
@@ -301,6 +352,29 @@ class ReaderTests(unittest.TestCase):
             expected = {(str(i),d) for i in range(1,models[mid]['storeys']+1) for d in ('X','Y')}
             self.assertEqual({(r['storey'],r['direction']) for r in profile},expected)
             self.assertAlmostEqual(max(float(r['elevation_m']) for r in profile),models[mid]['height_m'],places=4)
+
+    def test_illustration_modes_match_response_cases_and_period_definitions(self):
+        with (ROOT/'examples/data/modes.csv').open(encoding='utf-8') as handle:
+            modes = list(csv.DictReader(handle))
+        with (ROOT/'examples/data/analysis_cases.csv').open(encoding='utf-8') as handle:
+            cases = list(csv.DictReader(handle))
+        self.assertEqual(len(modes),6)
+        self.assertEqual({(m['model_id'],m['case_id']) for m in modes},
+                         {(c['model_id'],c['case_id']) for c in cases})
+        for mode in modes:
+            self.assertEqual(mode['mode_role'],'translation_1')
+            self.assertGreater(int(mode['mode_index']),0)
+            self.assertGreater(float(mode['period_s']),0)
+            for numerator,factor in (
+                    ('reference_spectrum_period_s','period_reduction_factor'),
+                    ('response_spectrum_period_s','response_period_reduction_factor')):
+                self.assertAlmostEqual(float(mode[numerator])/float(mode['period_s']),float(mode[factor]))
+            for field in ('mass_participation_x','mass_participation_y'):
+                self.assertGreaterEqual(float(mode[field]),0)
+                self.assertLessEqual(float(mode[field]),1)
+            self.assertIn(mode['associated_direction'],('X','Y'))
+            self.assertGreaterEqual(float(mode['direction_angle_deg']),0)
+            self.assertLess(float(mode['direction_angle_deg']),360)
 
 
 if __name__ == '__main__':

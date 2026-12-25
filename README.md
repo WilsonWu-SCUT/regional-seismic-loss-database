@@ -29,8 +29,8 @@ figure, together with a [plotting example](examples/plot_drift_profiles.py).
 
 ## Available data
 
-Version 0.4.0 includes the **complete anonymous catalog**, six building
-illustrations, 514 example storey-direction drift values, CSV templates and a
+Version 0.5.0 includes the **complete anonymous catalog**, six building
+illustrations, 514 example storey-direction drift values, six first-translational modal records, CSV templates and a
 Python reader. The complete response, input-spectrum, modal and material tables
 are not yet released. The illustration subset is separate from those full tables.
 
@@ -73,10 +73,10 @@ of all full-data tables.
 | Table | Content |
 |---|---|
 | models | Anonymous ID, occupancy, analysis height and storey count |
-| building_properties | Structure system, area, mass, design intensity and acceleration, basic wind pressure and period factor |
+| building_properties | Structure system, area, mass, design intensity and acceleration, basic wind pressure |
 | floors | Storey height, elevation, area and mass |
-| modes | Four translational modal roles, first torsional mode, X/Y mass participation and direction |
-| analysis_cases / spectra | Input spectrum, damping, earthquake demand level and response-analysis period factor |
+| modes | Case-linked modal periods, period reduction factors, four translational roles, first torsional mode, mass participation and direction |
+| analysis_cases / spectra | Input spectrum, damping and earthquake demand level |
 | responses | Refined-model X/Y drift, acceleration, horizontal displacement and storey shear |
 | materials_floor / materials_building | Concrete, reinforcement and structural steel totals and material intensities |
 | images | Anonymous static building illustrations |

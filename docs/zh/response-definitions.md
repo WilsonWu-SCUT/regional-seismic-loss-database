@@ -6,25 +6,27 @@
 方向和分析工况的响应峰值；各参数按照字段定义读取。
 `Database.responses()` 返回该值，读取时不施加额外倍率。
 
-## 周期参数
+## 周期折减系数
 
-建筑参数中的 `period_reduction_factor` 为参考周期折减系数，无量纲。
-`period_s` 为动力周期，`period_spectrum_s` 为参考查谱周期，单位均为 s：
+周期和周期折减系数统一保存在 `modes`，以 `(model_id, case_id, mode_role)` 标识。
+`period_s` 是该模态的未折减动力周期，查谱时使用的周期与它分别保存。
 
-```text
-period_spectrum_s = period_s * period_reduction_factor
-```
-
-分析工况中的 `response_period_reduction_factor` 为该工况响应计算使用的系数，
-满足 `0 < response_period_reduction_factor <= 1`。系数为 1 时表示不折减周期。
-该工况的实际查谱周期为：
+| 周期折减系数 | 分子 | 分母 | 范围 |
+|---|---|---|---|
+| period_reduction_factor | reference_spectrum_period_s：参考查谱周期 | period_s：未折减动力周期 | (0,1) |
+| response_period_reduction_factor | response_spectrum_period_s：该工况响应计算的查谱周期 | period_s：未折减动力周期 | (0,1] |
 
 ```text
-case_spectrum_period_s = period_s * response_period_reduction_factor
+period_reduction_factor = reference_spectrum_period_s / period_s
+response_period_reduction_factor = response_spectrum_period_s / period_s
 ```
 
-通过 `Database.response_spectrum_period(model_id, case_id, mode_role)` 可读取该工况查谱周期。
-参考参数与工况参数分别保存；读取响应时直接返回对应工况的数值。
+两项均为无量纲的周期折减系数，每个分子与分母对应同一模态。
+例如 `period_s=2.0 s`、查谱周期为 `1.8 s`，相应周期折减系数为 `0.9`。
+响应计算周期折减系数为 1 时，查谱周期等于未折减动力周期。
+
+通过 `Database.response_spectrum_period(model_id, case_id, mode_role)`
+读取指定工况和模态的实际查谱周期。读取响应时不施加额外倍率。
 
 ## 输入反应谱
 
@@ -34,7 +36,7 @@ case_spectrum_period_s = period_s * response_period_reduction_factor
 
 `spectra` 给出当前工况实际输入谱的周期 s 与谱加速度 m/s² 离散点。
 谱幅值系数作为工况参数保存，读取谱值或响应值时不再次相乘。
-同一工况的四类响应使用一致的输入谱、阻尼和响应计算周期系数。
+同一工况的四类响应使用一致的输入谱、阻尼和响应计算周期折减系数。
 中震工况用 `medium_earthquake` 标识，并提供相应的中震反应谱。
 
 `spectral_acceleration()` 在所给离散点间作线性插值，不作范围外推。

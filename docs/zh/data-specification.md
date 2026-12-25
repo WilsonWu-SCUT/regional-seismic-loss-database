@@ -10,7 +10,7 @@
 ## 建筑与楼层
 
 `building_properties` 包含结构体系、总楼面面积 m²、分析质量 t、平均层高 m、
-设防烈度、设计基本地震加速度 g、基本风压 kPa 和周期折减系数。
+设防烈度、设计基本地震加速度 g、基本风压 kPa。
 设防烈度与设计基本地震加速度分别保存，取值见[抗震设防条件](design-intensity.md)。
 
 `floors` 包含地上层号、层高 m、相对分析基底标高 m、面积 m² 和质量 t。
@@ -22,13 +22,22 @@
 `mode_role` 的五个值为 `translation_1`、`translation_2`、
 `translation_1_second`、`translation_2_second` 和 `torsion_1`。
 
-每条记录包含模态序号、动力周期 `period_s`、参考查谱周期 `period_spectrum_s`、
-原模型 X/Y 有效质量参与系数和方向角。
-质量参与系数为 0–1 的比例，方向角为相对原模型 X 轴的角度，单位 °。
-参考查谱周期满足 `period_spectrum_s = period_s * period_reduction_factor`，
-其中 `0 < period_reduction_factor < 1`。
-各响应工况实际使用的系数单独保存在 `analysis_cases.response_period_reduction_factor`，
-取值为 `0 < factor <= 1`，包括 1。响应仍按原模型 X/Y 轴提供。
+模态记录以 `(model_id, case_id, mode_role)` 为键，与响应工况关联。
+周期折减系数与其对应周期统一放在 `modes`：
+
+| 字段 | 定义 |
+|---|---|
+| period_s | 未折减动力周期，s |
+| reference_spectrum_period_s | 参考查谱周期，s |
+| period_reduction_factor | 参考查谱周期 / 未折减动力周期，取值 (0,1) |
+| response_spectrum_period_s | 该响应工况实际使用的查谱周期，s |
+| response_period_reduction_factor | 该响应工况查谱周期 / 未折减动力周期，取值 (0,1] |
+
+每个系数的分子、分母对应同一条模态记录。系数为 1 表示查谱时不折减该模态周期。
+详细关系见[周期折减系数定义](response-definitions.md)。
+
+模态有效质量参与系数按原模型 X/Y 轴给出，为 0–1 的比例。
+方向角为相对原模型 X 轴的角度，单位 °。响应仍按模型 X/Y 轴提供。
 
 ## 响应
 

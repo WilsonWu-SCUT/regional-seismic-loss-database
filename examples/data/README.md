@@ -20,10 +20,21 @@ dimensionless drift ratio. The figure displays `idr * 100` in percent. These are
 `response_source` is `refined_finite_element` for every record.
 
 `analysis_cases.csv`: model and case IDs, damping ratio, maximum seismic
-influence coefficient `alpha_max`, characteristic period in seconds and
-response-analysis period reduction factor `response_period_reduction_factor`
-(in the interval (0, 1]). `alpha_max` is a spectral coefficient, not PGA.
-Cases are identified by the pair `(model_id, case_id)`.
+influence coefficient `alpha_max`, and characteristic period in seconds.
+`alpha_max` is a spectral coefficient, not PGA. Cases are identified by
+the pair `(model_id, case_id)`.
+
+`modes.csv`: six first-translational modal records, one per illustrated building
+and case. Each record includes the unreduced dynamic period `period_s`,
+reference and response-analysis spectrum periods, and their period reduction factors:
+
+- `period_reduction_factor = reference_spectrum_period_s / period_s`.
+- `response_period_reduction_factor = response_spectrum_period_s / period_s`.
+
+The record also gives the mode index, original X/Y effective mass participation
+fractions and modal direction angle in degrees. The illustration subset includes
+only the first-translational role; it is separate from the five-role full modal table.
+
 Each model has its own analysis conditions; these curves do not represent a
 common earthquake demand level across buildings. Full input-spectrum ordinates
 are outside this illustration subset.
@@ -44,3 +55,6 @@ Matplotlib. Data and images: CC BY 4.0.
 六栋示例均属于正式目录，响应为精细模型 X/Y 层间位移角。
 位移角以无量纲小数保存，标高单位为 m。每栋对应自身分析工况，
 图片以百分数显示位移角，CSV 保留无量纲小数。示例用于展示完整沿高响应分布，不代表统一地震水准。完整表的可用状态见数据清单。
+
+周期折减系数统一保存在 `modes.csv`。两个系数分别为参考查谱周期、响应工况查谱周期
+除以同一模态的未折减动力周期；记录同时给出周期数值、模态序号、质量参与系数与方向角。

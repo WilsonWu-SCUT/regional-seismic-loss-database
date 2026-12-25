@@ -1,0 +1,7 @@
+model_id,case_id,mode_role,mode_index,period_s,period_reduction_factor,reference_spectrum_period_s,response_period_reduction_factor,response_spectrum_period_s,associated_direction,mass_participation_x,mass_participation_y,direction_angle_deg
+TB0029,RS1,translation_1,1,1.9054,0.9,1.71486,0.9,1.71486,Y,0.0,0.6825,90.32
+TB0095,RS1,translation_1,1,2.543,0.9,2.2887000000000004,0.9,2.2887000000000004,Y,0.0004,0.5484,91.4
+TB0527,RS1,translation_1,1,4.718,0.9,4.2462,0.9,4.2462,X,0.35710000000000003,0.0241,165.43
+TB0378,RS1,translation_1,1,4.8439,0.9,4.35951,0.9,4.35951,X,0.6328,0.008,6.05
+TB0420,RS1,translation_1,1,5.5218,0.9,4.96962,0.9,4.96962,X,0.5490999999999999,0.0003,1.31
+TB0457,RS1,translation_1,1,6.6622,0.85,5.66287,0.85,5.66287,Y,0.0,0.6091,90.1
