@@ -153,6 +153,15 @@ class ReaderTests(unittest.TestCase):
         self.full_fixture()
         self.assertEqual(self.db().validate(release=True)['errors'],[])
 
+    def test_intensity_outside_declared_cohort_policy_is_rejected(self):
+        self.full_fixture()
+        self.manifest['allowed_intensity_classes'] = [6,7,8]
+        rows = self.db().read('building_properties')
+        rows[0]['fortification_intensity'] = 9
+        rows[0]['design_acceleration_g'] = .4
+        self.write('building_properties',rows)
+        self.assertIn('building_properties: intensity is outside the declared cohort policy',self.db().validate()['errors'])
+
     def test_period_factor_one_blocks_release(self):
         self.full_fixture()
         rows = self.db().read('building_properties')

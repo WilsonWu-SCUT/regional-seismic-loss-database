@@ -83,6 +83,7 @@ not part of the data specification.
 ## Documentation
 
 - [Scope and field definitions](docs/zh/data-specification.md)
+- [Confirmed design-intensity grouping](docs/zh/design-intensity.md)
 - [Processing and adjustment conventions](docs/zh/processing.md)
 - [Source audit and unresolved items](docs/zh/audit.md)
 - [Handoff for the computer holding the material database](docs/zh/cross-computer-handoff.md)

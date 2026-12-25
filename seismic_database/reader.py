@@ -208,6 +208,9 @@ class Database:
 
         properties = {r['model_id']:r for r in tables.get('building_properties', [])}
         for r in properties.values():
+            allowed_intensities = self.manifest.get('allowed_intensity_classes', (6,7,8,9))
+            if r['fortification_intensity'] not in allowed_intensities:
+                errors.append('building_properties: intensity is outside the declared cohort policy')
             if not 0 < r['period_reduction_factor'] < 1:
                 errors.append('building_properties: period reduction must be between 0 and 1, exclusive')
             if any(r[k] <= 0 for k in ('total_floor_area_m2', 'total_mass_t', 'mean_storey_height_m', 'basic_wind_pressure_kpa')):

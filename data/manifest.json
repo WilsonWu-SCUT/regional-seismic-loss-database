@@ -8,7 +8,7 @@
     "residential": 347,
     "office": 256
   },
-  "intensity_policy_status": "pending",
+  "intensity_policy_status": "confirmed",
   "tables": {
     "models": "published",
     "building_properties": "pending",
@@ -28,8 +28,49 @@
     "source-to-medium-earthquake spectrum reconciliation",
     "period-factor and historical response reconciliation for 81 models",
     "manuscript acceleration-definition reconciliation",
-    "design-intensity grouping confirmation",
     "material quantities from the other computer",
     "anonymized static images and complete modal data"
-  ]
+  ],
+  "allowed_intensity_classes": [
+    6,
+    7,
+    8
+  ],
+  "design_intensity_mapping": [
+    {
+      "source_label": "6度",
+      "intensity": 6,
+      "design_acceleration_g": 0.05,
+      "models": 79
+    },
+    {
+      "source_label": "7度",
+      "intensity": 7,
+      "design_acceleration_g": 0.1,
+      "models": 471
+    },
+    {
+      "source_label": "7度半",
+      "intensity": 7,
+      "design_acceleration_g": 0.15,
+      "models": 17
+    },
+    {
+      "source_label": "8度",
+      "intensity": 8,
+      "design_acceleration_g": 0.2,
+      "models": 31
+    },
+    {
+      "source_label": "8度半",
+      "intensity": 8,
+      "design_acceleration_g": 0.3,
+      "models": 5
+    }
+  ],
+  "intensity_class_counts": {
+    "6": 79,
+    "7": 488,
+    "8": 36
+  }
 }
