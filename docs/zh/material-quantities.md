@@ -15,8 +15,13 @@
 
 `steel_composition_class` 为 `low`、`intermediate`、`high`，分别对应型钢质量占比
 小于 10%、不小于 10% 且小于 50%、不小于 50%。
-`material_model_class` 是材料模型的分类参数，与当前质量占比分别提供。
-住宅采用 `low` 材料模型；办公楼按记录中的材料模型分组计算强度指标。
+`material_model_class` 为材料强度指标采用的类别，与整栋型钢质量占比对应。
+住宅采用 `low` 材料模型；办公楼采用其 `steel_composition_class` 对应的材料模型。
+
+| 建筑功能 | Low | Intermediate | High |
+|---|---:|---:|---:|
+| 住宅 | 346 | 0 | 0 |
+| 办公 | 138 | 98 | 20 |
 
 ## 统计范围
 

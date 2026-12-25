@@ -2,7 +2,7 @@
 
 These eight buildings have analysis heights between 100 and 200 m and are part
 of the 602-building catalog in `data/models.csv`.
-The CSV files contain 622 X/Y storey-direction drift records from their
+The CSV files contain 620 X/Y storey-direction drift records from their
 refined finite-element response-spectrum analyses. They form an illustration
 subset, separate from the complete response tables.
 
@@ -15,7 +15,7 @@ subset, separate from the complete response tables.
 | TB0117 | office | 104.1 | 24 |
 | TB0159 | office | 122.1 | 27 |
 | TB0275 | office | 150.05 | 33 |
-| TB0410 | office | 199 | 47 |
+| TB0595 | office | 199 | 46 |
 
 `drift_profiles.csv`: anonymous model ID, storey number, elevation above the
 analysis base in metres, case ID, original global direction, response source and

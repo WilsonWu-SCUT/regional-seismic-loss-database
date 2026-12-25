@@ -14,9 +14,9 @@ responses and material quantities.
 Browse buildings, material inventories, input spectra, modes and refined-model responses.
 The explorer opens in English by default; use the language button to switch to Chinese.
 
-[![Building Explorer desktop preview](assets/building-explorer-TB0275.jpg)](https://regional-seismic-loss-building-explorer.edisonchenzy.chatgpt.site/web/)
+[![Building Explorer desktop preview](assets/building-explorer-v0.6.1.jpg)](https://regional-seismic-loss-building-explorer.edisonchenzy.chatgpt.site/web/)
 
-[Open preview image](assets/building-explorer-TB0275.jpg) · [Launch the interactive explorer](https://regional-seismic-loss-building-explorer.edisonchenzy.chatgpt.site/web/)
+[Open preview image](assets/building-explorer-v0.6.1.jpg) · [Launch the interactive explorer](https://regional-seismic-loss-building-explorer.edisonchenzy.chatgpt.site/web/)
 
 ## Buildings at a glance
 
@@ -41,7 +41,7 @@ figure, together with a [plotting example](examples/plot_drift_profiles.py).
 
 ## Available data
 
-Version 0.6.0 provides **602 building records and PNGs**, 23,458 storeys and storey
+Version 0.6.1 provides **602 building records and PNGs**, 23,458 storeys and storey
 material records, 602 building material inventories, 3,010 modal records,
 602 input-spectrum cases and 93,832 X/Y drift and equivalent-inertia acceleration
 record positions. Missing response values remain blank. Horizontal displacement

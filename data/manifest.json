@@ -1,6 +1,6 @@
 {
   "schema_version": "0.6.0",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "date": "2026-12-26",
   "status": "catalog_materials_and_explorer",
   "expected_model_count": 602,
@@ -31,7 +31,7 @@
   ],
   "illustrations": {
     "model_count": 8,
-    "drift_record_count": 622,
+    "drift_record_count": 620,
     "response_source": "refined_finite_element",
     "building_figure": "../assets/building-models.png",
     "drift_figure": "../assets/drift-profiles.png",

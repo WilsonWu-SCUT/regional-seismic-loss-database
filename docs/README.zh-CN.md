@@ -6,9 +6,9 @@
 
 可按建筑编号和功能选择模型，浏览 PNG、材料、模态、反应谱及响应，并下载数据。
 
-[![数据库桌面端横版预览](../assets/building-explorer-TB0275.jpg)](https://regional-seismic-loss-building-explorer.edisonchenzy.chatgpt.site/web/)
+[![数据库桌面端横版预览](../assets/building-explorer-v0.6.1.jpg)](https://regional-seismic-loss-building-explorer.edisonchenzy.chatgpt.site/web/)
 
-[打开预览图](../assets/building-explorer-TB0275.jpg) · [打开交互网页](https://regional-seismic-loss-building-explorer.edisonchenzy.chatgpt.site/web/)
+[打开预览图](../assets/building-explorer-v0.6.1.jpg) · [打开交互网页](https://regional-seismic-loss-building-explorer.edisonchenzy.chatgpt.site/web/)
 
 数据库包含 **602 栋高层建筑工程模型**，其中住宅 346 栋、办公楼 256 栋。
 数据库提供统一的参考参数与响应值。各表通过稳定的匿名 `model_id` 关联，覆盖建筑基本信息、楼层、模态、输入反应谱、
