@@ -1,0 +1,35 @@
+{
+  "schema_version": "0.1.0",
+  "version": "0.1.0",
+  "date": "2026-12-25",
+  "status": "documentation_and_catalog",
+  "expected_model_count": 603,
+  "occupancy_counts": {
+    "residential": 347,
+    "office": 256
+  },
+  "intensity_policy_status": "pending",
+  "tables": {
+    "models": "published",
+    "building_properties": "pending",
+    "floors": "pending",
+    "modes": "pending",
+    "analysis_cases": "pending",
+    "spectra": "pending",
+    "responses": "pending",
+    "materials_floor": "pending",
+    "materials_building": "pending",
+    "images": "pending"
+  },
+  "missing_values": "blank; zero means a verified numerical zero",
+  "response_coordinates": "original_XY",
+  "data_license": "CC-BY-4.0",
+  "pending_items": [
+    "source-to-medium-earthquake spectrum reconciliation",
+    "period-factor and historical response reconciliation for 81 models",
+    "manuscript acceleration-definition reconciliation",
+    "design-intensity grouping confirmation",
+    "material quantities from the other computer",
+    "anonymized static images and complete modal data"
+  ]
+}

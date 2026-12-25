@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "regional-seismic-loss-database"
+version = "0.1.0"
+description = "Readers and release specification for a 603-building seismic database"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = []
+
+[project.scripts]
+seismic-database = "seismic_database.__main__:main"
+
+[tool.setuptools]
+packages = ["seismic_database"]
+
+[tool.setuptools.package-data]
+seismic_database = ["schema.json"]

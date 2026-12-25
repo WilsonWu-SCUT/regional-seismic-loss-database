@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "Please cite the repository and the exact release or commit you use."
+title: "Regional Seismic Loss Database: 603-Building Catalog and Readers"
+type: software
+authors:
+  - family-names: Wu
+    given-names: Zi-Nan
+version: 0.1.0
+date-released: 2026-12-25
+url: "https://github.com/WilsonWu-SCUT/regional-seismic-loss-database"
+license: MIT

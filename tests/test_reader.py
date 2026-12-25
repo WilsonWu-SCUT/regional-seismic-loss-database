@@ -1,0 +1,209 @@
+from pathlib import Path
+import csv
+import json
+import tempfile
+import unittest
+import struct
+import zlib
+
+from seismic_database import Database, DataError, DataUnavailableError
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SCHEMA = json.loads((ROOT/'seismic_database/schema.json').read_text('utf-8'))
+
+
+class ReaderTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.directory = Path(self.temp.name)
+        self.manifest = {'status':'test_fixture','expected_model_count':1,
+                         'intensity_policy_status':'confirmed',
+                         'tables':{t:'pending' for t in SCHEMA['tables']}}
+        self.write('models',[dict(model_id='TB0001',occupancy='office',height_m=3,storeys=1)])
+
+    def write(self, table, rows):
+        with (self.directory/(table+'.csv')).open('w',encoding='utf-8-sig',newline='') as f:
+            w = csv.DictWriter(f,fieldnames=SCHEMA['tables'][table]['fields'])
+            w.writeheader()
+            w.writerows(rows)
+        self.manifest['tables'][table] = 'published'
+        (self.directory/'manifest.json').write_text(json.dumps(self.manifest),encoding='utf-8')
+
+    def db(self):
+        return Database(self.directory)
+
+    def response(self, **updates):
+        row = dict(model_id='TB0001',storey=1,case_id='CASE1',direction='X',quantity='idr',
+                   acceleration_kind=None,unit='ratio',value_raw=.001,spectrum_factor=2,
+                   normalization_factor=.5,shear_weight_factor_recorded=1.4,
+                   shear_weight_factor_applied=1,comparison_factor=1.05,
+                   value_published=.00105,adjustment_status='verified')
+        return {**row,**updates}
+
+    def spectra(self):
+        self.write('spectra',[dict(spectrum_id='S1',period_s=0,sa_m_s2=1,damping_ratio=.05),
+                              dict(spectrum_id='S1',period_s=2,sa_m_s2=3,damping_ratio=.05)])
+
+    def full_fixture(self):
+        self.write('building_properties',[dict(model_id='TB0001',structure_system='shear_wall',
+            total_floor_area_m2=100,total_mass_t=200,mean_storey_height_m=3,
+            fortification_intensity=7,design_acceleration_g=.1,basic_wind_pressure_kpa=.5,
+            period_reduction_factor=.9,period_reduction_method='retained')])
+        self.write('floors',[dict(model_id='TB0001',storey=1,height_m=3,elevation_m=3,
+                                 area_m2=100,mass_t=200,is_validation_selected=True)])
+        self.write('modes',[dict(model_id='TB0001',mode_role=role,mode_index=i+1,
+            period_s=1,period_spectrum_s=.9,associated_direction='X' if i%2 == 0 else 'Y',
+            mass_participation_x=.3,mass_participation_y=.2,direction_angle_deg=0)
+            for i,role in enumerate(SCHEMA['mode_roles'])])
+        self.spectra()
+        self.write('analysis_cases',[dict(model_id='TB0001',case_id='CASE1',spectrum_id='S1',
+                                          level='medium_earthquake',damping_ratio=.05,spectrum_status='verified')])
+        responses = []
+        for direction in ('X','Y'):
+            for quantity,unit in SCHEMA['response_units'].items():
+                responses.append(self.response(direction=direction,quantity=quantity,unit=unit,
+                    acceleration_kind='equivalent_inertia' if quantity == 'acceleration' else None))
+        self.write('responses',responses)
+        self.write('materials_floor',[dict(model_id='TB0001',storey=1,concrete_m3=30,
+                                          reinforcement_kg=3000,structural_steel_kg=100,quantity_source='design_aggregate')])
+        self.write('materials_building',[dict(model_id='TB0001',concrete_m3=30,reinforcement_kg=3000,
+            structural_steel_kg=100,above_ground_area_m2=100,steel_composition_class='low',
+            yc_m3_m2=.3,yr_kg_m3=3100/30,ys_kg_m2=0)])
+        def chunk(kind,payload):
+            return struct.pack('>I',len(payload))+kind+payload+struct.pack('>I',zlib.crc32(kind+payload)&0xffffffff)
+        png = (b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',1,1,8,2,0,0,0))
+               +chunk(b'IDAT',zlib.compress(b'\x00\xff\xff\xff'))+chunk(b'IEND',b''))
+        (self.directory/'TB0001.png').write_bytes(png)
+        self.write('images',[dict(model_id='TB0001',relative_path='TB0001.png')])
+
+    def test_real_catalog_has_exact_cohort_and_two_occupancies(self):
+        db = Database(ROOT/'data')
+        self.assertEqual(len(db.models()),603)
+        self.assertEqual(len(db.models(occupancy='residential')),347)
+        self.assertEqual(len(db.models(occupancy='office')),256)
+        self.assertTrue(db.validate()['ok'])
+
+    def test_declared_occupancy_counts_are_checked(self):
+        self.manifest['occupancy_counts'] = {'residential':1}
+        (self.directory/'manifest.json').write_text(json.dumps(self.manifest),encoding='utf-8')
+        self.assertIn('models: occupancy counts differ from the manifest',self.db().validate()['errors'])
+
+    def test_complete_release_rejects_catalog_only(self):
+        self.assertFalse(Database(ROOT/'data').validate(release=True)['ok'])
+
+    def test_pending_response_raises_instead_of_returning_zeros(self):
+        with self.assertRaises(DataUnavailableError):
+            self.db().responses('TB0001')
+
+    def test_duplicate_model_is_rejected(self):
+        row = self.db().models()[0]
+        self.write('models',[row,row])
+        with self.assertRaises(DataError):
+            self.db().models()
+
+    def test_unexpected_column_is_rejected(self):
+        (self.directory/'models.csv').write_text('model_id,occupancy,height_m,storeys,phone\nTB0001,office,3,1,private\n')
+        with self.assertRaises(DataError):
+            self.db().read('models')
+
+    def test_nonfinite_value_is_rejected(self):
+        self.write('models',[dict(model_id='TB0001',occupancy='office',height_m='nan',storeys=1)])
+        with self.assertRaises(DataError):
+            self.db().models()
+
+    def test_unknown_table_cannot_be_used_as_file_path(self):
+        with self.assertRaises(DataError):
+            self.db().read('../private')
+
+    def test_unknown_model_and_non_xy_direction_are_rejected(self):
+        with self.assertRaises(DataError):
+            self.db().responses('missing')
+        with self.assertRaises(DataError):
+            self.db().responses('TB0001',direction='T1')
+
+    def test_stored_response_is_not_rescaled_on_read(self):
+        self.write('responses',[self.response()])
+        row = self.db().responses('TB0001')[0]
+        self.assertAlmostEqual(row['value_published'],.00105)
+        self.assertAlmostEqual(Database.reconstruct_response(row),.00105)
+
+    def test_recorded_shear_weight_is_not_automatically_applied(self):
+        row = self.response(shear_weight_factor_recorded=8)
+        self.assertAlmostEqual(Database.reconstruct_response(row),.00105)
+
+    def test_wrong_adjustment_chain_is_rejected(self):
+        self.write('responses',[self.response(value_published=.002)])
+        self.assertIn('responses: published value does not match declared factors',self.db().validate()['errors'])
+
+    def test_acceleration_definition_is_required(self):
+        self.write('responses',[self.response(quantity='acceleration',unit='m/s2')])
+        self.assertIn('responses: acceleration definition is required',self.db().validate()['errors'])
+
+    def test_spectrum_interpolation_and_no_extrapolation(self):
+        self.spectra()
+        db = self.db()
+        self.assertAlmostEqual(db.spectral_acceleration('S1',1),2)
+        self.assertAlmostEqual(db.spectral_acceleration('S1',2),3)
+        with self.assertRaises(DataError):
+            db.spectral_acceleration('S1',3)
+
+    def test_fully_populated_consistent_fixture_passes(self):
+        self.full_fixture()
+        self.assertEqual(self.db().validate(release=True)['errors'],[])
+
+    def test_period_factor_one_blocks_release(self):
+        self.full_fixture()
+        rows = self.db().read('building_properties')
+        rows[0]['period_reduction_factor'] = 1
+        self.write('building_properties',rows)
+        self.assertFalse(self.db().validate(release=True)['ok'])
+
+    def test_unconfirmed_medium_level_blocks_release(self):
+        self.full_fixture()
+        rows = self.db().read('analysis_cases')
+        rows[0]['spectrum_status'] = 'pending'
+        self.write('analysis_cases',rows)
+        self.assertIn('analysis_cases: input-spectrum level is unverified',self.db().validate(release=True)['errors'])
+
+    def test_material_floor_totals_are_reconciled(self):
+        self.full_fixture()
+        rows = self.db().read('materials_floor')
+        rows[0]['concrete_m3'] = 29
+        self.write('materials_floor',rows)
+        self.assertIn('materials_building: floor sum differs from building total',self.db().validate()['errors'])
+
+    def test_low_steel_class_preserves_steel_and_uses_paper_denominators(self):
+        self.full_fixture()
+        row = self.db().read('materials_building')[0]
+        self.assertEqual(row['structural_steel_kg'],100)
+        self.assertAlmostEqual(row['yr_kg_m3'],3100/30)
+        self.assertEqual(row['ys_kg_m2'],0)
+        self.assertTrue(self.db().validate()['ok'])
+
+    def test_modal_mass_percentage_is_not_accepted_as_fraction(self):
+        self.full_fixture()
+        rows = self.db().read('modes')
+        rows[0]['mass_participation_x'] = 68.06
+        self.write('modes',rows)
+        self.assertIn('modes: mass participation must be a fraction',self.db().validate()['errors'])
+
+    def test_source_missing_is_explicit_and_not_a_numerical_zero(self):
+        self.write('responses',[self.response(value_raw=None,value_published=None,adjustment_status='missing_source')])
+        row = self.db().read('responses')[0]
+        self.assertIsNone(row['value_raw'])
+        self.assertTrue(self.db().validate()['ok'])
+
+    def test_image_path_cannot_escape_data_directory(self):
+        self.write('images',[dict(model_id='TB0001',relative_path='../TB0001.png')])
+        self.assertIn('images: use a confined anonymous model_id.png path',self.db().validate()['errors'])
+
+    def test_truncated_image_is_rejected(self):
+        self.full_fixture()
+        (self.directory/'TB0001.png').write_bytes(b'\x89PNG\r\n\x1a\n')
+        self.assertIn('images: incomplete PNG or invalid chunk CRC',self.db().validate()['errors'])
+
+
+if __name__ == '__main__':
+    unittest.main()

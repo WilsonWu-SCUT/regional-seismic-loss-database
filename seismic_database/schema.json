@@ -1,0 +1,180 @@
+{
+  "schema_version": "0.1.0",
+  "tables": {
+    "models": {
+      "file": "models.csv",
+      "fields": {
+        "model_id": "str",
+        "occupancy": "str",
+        "height_m": "float",
+        "storeys": "int"
+      },
+      "key": [
+        "model_id"
+      ]
+    },
+    "building_properties": {
+      "file": "building_properties.csv",
+      "fields": {
+        "model_id": "str",
+        "structure_system": "str",
+        "total_floor_area_m2": "float",
+        "total_mass_t": "float",
+        "mean_storey_height_m": "float",
+        "fortification_intensity": "int",
+        "design_acceleration_g": "float",
+        "basic_wind_pressure_kpa": "float",
+        "period_reduction_factor": "float",
+        "period_reduction_method": "str"
+      },
+      "key": [
+        "model_id"
+      ]
+    },
+    "floors": {
+      "file": "floors.csv",
+      "fields": {
+        "model_id": "str",
+        "storey": "int",
+        "height_m": "float?",
+        "elevation_m": "float?",
+        "area_m2": "float?",
+        "mass_t": "float?",
+        "is_validation_selected": "bool"
+      },
+      "key": [
+        "model_id",
+        "storey"
+      ]
+    },
+    "modes": {
+      "file": "modes.csv",
+      "fields": {
+        "model_id": "str",
+        "mode_role": "str",
+        "mode_index": "int",
+        "period_s": "float",
+        "period_spectrum_s": "float?",
+        "associated_direction": "str?",
+        "mass_participation_x": "float?",
+        "mass_participation_y": "float?",
+        "direction_angle_deg": "float?"
+      },
+      "key": [
+        "model_id",
+        "mode_role"
+      ]
+    },
+    "analysis_cases": {
+      "file": "analysis_cases.csv",
+      "fields": {
+        "model_id": "str",
+        "case_id": "str",
+        "spectrum_id": "str",
+        "level": "str",
+        "damping_ratio": "float",
+        "spectrum_status": "str"
+      },
+      "key": [
+        "model_id",
+        "case_id"
+      ]
+    },
+    "spectra": {
+      "file": "spectra.csv",
+      "fields": {
+        "spectrum_id": "str",
+        "period_s": "float",
+        "sa_m_s2": "float",
+        "damping_ratio": "float"
+      },
+      "key": [
+        "spectrum_id",
+        "period_s"
+      ]
+    },
+    "responses": {
+      "file": "responses.csv",
+      "fields": {
+        "model_id": "str",
+        "storey": "int",
+        "case_id": "str",
+        "direction": "str",
+        "quantity": "str",
+        "acceleration_kind": "str?",
+        "unit": "str",
+        "value_raw": "float?",
+        "spectrum_factor": "float?",
+        "normalization_factor": "float?",
+        "shear_weight_factor_recorded": "float?",
+        "shear_weight_factor_applied": "float?",
+        "comparison_factor": "float?",
+        "value_published": "float?",
+        "adjustment_status": "str"
+      },
+      "key": [
+        "model_id",
+        "storey",
+        "case_id",
+        "direction",
+        "quantity",
+        "acceleration_kind"
+      ]
+    },
+    "materials_floor": {
+      "file": "materials_floor.csv",
+      "fields": {
+        "model_id": "str",
+        "storey": "int",
+        "concrete_m3": "float?",
+        "reinforcement_kg": "float?",
+        "structural_steel_kg": "float?",
+        "quantity_source": "str"
+      },
+      "key": [
+        "model_id",
+        "storey"
+      ]
+    },
+    "materials_building": {
+      "file": "materials_building.csv",
+      "fields": {
+        "model_id": "str",
+        "concrete_m3": "float?",
+        "reinforcement_kg": "float?",
+        "structural_steel_kg": "float?",
+        "above_ground_area_m2": "float",
+        "steel_composition_class": "str",
+        "yc_m3_m2": "float?",
+        "yr_kg_m3": "float?",
+        "ys_kg_m2": "float?"
+      },
+      "key": [
+        "model_id"
+      ]
+    },
+    "images": {
+      "file": "images.csv",
+      "fields": {
+        "model_id": "str",
+        "relative_path": "str"
+      },
+      "key": [
+        "model_id"
+      ]
+    }
+  },
+  "response_units": {
+    "idr": "ratio",
+    "acceleration": "m/s2",
+    "displacement": "mm",
+    "story_shear": "kN"
+  },
+  "mode_roles": [
+    "translation_1",
+    "translation_2",
+    "translation_1_second",
+    "translation_2_second",
+    "torsion_1"
+  ]
+}
